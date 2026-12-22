@@ -5,7 +5,8 @@
 #include <QScreen>
 #include <QStatusBar>
 
-#include <generated/locale/en.h>
+#include <locale/en.h>
+#include <strings.h>
 
 BMainWindow::BMainWindow(QWidget* parent)
     : QMainWindow(parent)
@@ -21,7 +22,7 @@ BMainWindow::BMainWindow(QWidget* parent)
     createMenuBar();
     connectPanels();
 
-    statusBar()->showMessage(en::MainWindow.Ready());
+    statusBar()->showMessage(en::loadString(en::MainWindow::Ready));
 
     // TODO stylesheet
 }
@@ -30,17 +31,17 @@ void BMainWindow::createPanels()
 {
     auto* viewportPanel = new QWidget();
     auto* viewportDock = createPanelDock(
-        en::MainWindow.Viewport(),
+        en::loadString(en::MainWindow::Viewport),
         viewportPanel);
 
     auto* inspectorPanel = new QWidget();
     auto* inspectorDock = createPanelDock(
-        en::MainWindow.Inspector(),
+        en::loadString(en::MainWindow::Inspector),
         inspectorPanel);
 
     auto* hierarchyPanel = new QWidget();
     auto* hierarchyDock = createPanelDock(
-        en::MainWindow.Hierarchy(),
+        en::loadString(en::MainWindow::Hierarchy),
         hierarchyPanel);
 
     splitDockWidget(hierarchyDock, viewportDock, Qt::Horizontal);
@@ -51,7 +52,7 @@ void BMainWindow::createPanels()
 
 void BMainWindow::createMenuBar()
 {
-    auto* window_menu = menuBar()->addMenu(en::MainWindow.Menu.Window());
+    auto* window_menu = menuBar()->addMenu(en::loadString(en::MainWindow::Menu::Window));
 
     for (auto* dock : m_panelDocks)
         window_menu->addAction(dock->toggleViewAction());

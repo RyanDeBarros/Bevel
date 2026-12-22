@@ -43,38 +43,38 @@ target_link_libraries(bevel
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
-set(STRINGS_JSON "${CMAKE_CURRENT_SOURCE_DIR}/locale/en.json")
-set(STRINGS_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/tools/strings.py")
-set(STRINGS_HEADER "${CMAKE_CURRENT_BINARY_DIR}/generated/locale/en.h")
+set(KEYGEN_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/tools/keygen.py")
+set(GENERATED_FOLDER "${CMAKE_CURRENT_BINARY_DIR}/generated")
 
-execute_process(
-    COMMAND "${Python3_EXECUTABLE}"
-            "${STRINGS_SCRIPT}"
-            "${STRINGS_JSON}"
-            "${STRINGS_HEADER}"
-            --namespace en
-            --qt-translate en
+include(cmake/keygen.cmake)
 
-    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+set(LOCALE_CPP "${GENERATED_FOLDER}/strings.cpp")
 
-    RESULT_VARIABLE LOCALE_RESULT
-    COMMAND_ERROR_IS_FATAL ANY
-    OUTPUT_VARIABLE STRINGS_OUTPUT
-    ERROR_VARIABLE STRINGS_ERROR
+keygen(
+    INPUT_JSON "${CMAKE_CURRENT_SOURCE_DIR}/res/locale/en.json"
+    KEYS_H "${GENERATED_FOLDER}/locale/en.h"
+    OUTPUT_H "${GENERATED_FOLDER}/strings.h"
+    OUTPUT_CPP "${LOCALE_CPP}"
+    QRC_PATH ":/locale/en"
+    NAMESPACE "en"
+    KEY_TYPE "String"
+    VALUE_TYPE "QString"
+    VALUE_DECLARATION "class QString;"
+    OUTPUT_INCLUDE "#include <strings.h>"
+    CPP_INCLUDES "#include <QString>" "#include \"util/translate.hpp\""
+    VALUE_CTOR "translate"
 )
-
-message(STATUS "Generated localization strings")
 
 target_include_directories(bevel
     PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/include"
-        "${CMAKE_CURRENT_BINARY_DIR}"
+        "${GENERATED_FOLDER}"
 )
 
 target_sources(bevel
     PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/res/bevel.qrc"
-        "${LOCALE_HEADER}"
+        "${LOCALE_CPP}"
 )
 
 add_subdirectory(src)

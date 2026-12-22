@@ -9,3 +9,4 @@ target_sources(bevel
 )
 
 add_subdirectory(gui)
+add_subdirectory(util)

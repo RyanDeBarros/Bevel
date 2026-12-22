@@ -1,2 +1,5 @@
 <RCC>
+    <qresource prefix="/locale">
+        <file alias="en">locale/en.json</file>
+    </qresource>
 </RCC>
