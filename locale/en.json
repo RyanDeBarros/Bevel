@@ -1,0 +1,13 @@
+{
+    "MainWindow": {
+        "Menu": {
+            "Window": "Window"
+        },
+
+        "Hierarchy": "Hierarchy",
+        "Viewport": "Viewport",
+        "Inspector": "Inspector",
+
+        "Ready": "Ready"
+    }
+}
