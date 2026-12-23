@@ -1,0 +1,18 @@
+{
+    "Debug": "#82A0BE",
+    "Info": "#82B482",
+    "Warning": "#DCAA46",
+    "Error": "#DC5A5A",
+    "Fatal": "#C982A8",
+
+    "Background": "#292929",
+    "Foreground": "#EEEEEE",
+
+    "Separator": "#454545",
+    "SelectedOutline": "#ABABAB",
+    "Hover": "#666666",
+
+    "Dock": {
+        "Separator": "#3B3B3B"
+    }
+}

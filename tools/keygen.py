@@ -94,10 +94,12 @@ def write_output_header(output_h: Path, value_declaration: str):
     write_line(canvas, tabs, "/// Generated file\n")
     write_line(canvas, tabs, "#pragma once\n")
     write_line(canvas, tabs, value_declaration + '\n')
+    write_line(canvas, tabs, "class QString;\n")
 
     with write_namespace(canvas, tabs, NAMESPACE) as inner_tabs:
         write_line(canvas, inner_tabs, f"using {KEY_TYPE} = size_t;\n")
         write_line(canvas, inner_tabs, f"extern {VALUE_TYPE} load{KEY_TYPE}({KEY_TYPE} key);")
+        write_line(canvas, inner_tabs, f"extern {VALUE_TYPE} load{KEY_TYPE}(const QString& key_path);")
 
     output_h.parent.mkdir(parents=True, exist_ok=True)
     output_h.write_text(canvas.getvalue(), encoding="utf-8")
@@ -140,13 +142,27 @@ def write_output_function(canvas: StringIO, tabs: int):
         write_line(canvas, inner_tabs, "return list[key];")
 
 
+def write_string_loader(canvas: StringIO, tabs: int):
+    with write_block(canvas, tabs, f"{VALUE_TYPE} load{KEY_TYPE}(const QString &key_path)", '') as inner_tabs:
+        write_line(canvas, inner_tabs, "QStringList parts = key_path.split(QChar('/'));")
+
+        for index, key_path in enumerate(KEY_PATHS):
+            expected = ", ".join(f"QStringLiteral({json.dumps(key)})" for key in key_path)
+
+            write_line(canvas, inner_tabs, f"if (parts == QStringList{{{expected}}})")
+            write_line(canvas, inner_tabs + 1, f"return load{KEY_TYPE}({index});")
+
+        write_newline(canvas)
+        write_line(canvas, inner_tabs, 'throw std::out_of_range("Unknown key path: " + key_path.toStdString());')
+
+
 def write_output_implementation(output_cpp: Path, cpp_includes: str):
     canvas = StringIO()
     tabs = 0
 
     write_line(canvas, tabs, "/// Generated file\n")
     write_line(canvas, tabs, OUTPUT_INCLUDE + '\n')
-    write_line(canvas, tabs, "#include <QFile>\n#include <QJsonDocument>\n#include <QJsonObject>\n#include <QJsonValue>\n")
+    write_line(canvas, tabs, "#include <QFile>\n#include <QJsonDocument>\n#include <QJsonObject>\n#include <QJsonValue>\n#include <QStringList>\n")
     write_line(canvas, tabs, "#include <stdexcept>\n")
 
     for cpp_include in cpp_includes:
@@ -157,8 +173,10 @@ def write_output_implementation(output_cpp: Path, cpp_includes: str):
 
     with write_namespace(canvas, tabs, NAMESPACE) as inner_tabs:
         write_list_loader(canvas, inner_tabs)
-        write_line(canvas, inner_tabs, '')
+        write_newline(canvas)
         write_output_function(canvas, inner_tabs)
+        write_newline(canvas)
+        write_string_loader(canvas, inner_tabs)
 
     output_cpp.parent.mkdir(parents=True, exist_ok=True)
     output_cpp.write_text(canvas.getvalue(), encoding="utf-8")

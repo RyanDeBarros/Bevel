@@ -6,7 +6,7 @@
 #include <QStatusBar>
 
 #include <locale/en.h>
-#include <strings.h>
+#include <styles/sheets.h>
 
 BMainWindow::BMainWindow(QWidget* parent)
     : QMainWindow(parent)
@@ -24,7 +24,7 @@ BMainWindow::BMainWindow(QWidget* parent)
 
     statusBar()->showMessage(en::loadString(en::MainWindow::Ready));
 
-    // TODO stylesheet
+    setStyleSheet(sheets::loadStyleSheet(sheets::MainWindow));
 }
 
 void BMainWindow::createPanels()

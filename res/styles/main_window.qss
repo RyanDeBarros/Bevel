@@ -1,32 +1,32 @@
 QDockWidget {
-    border: 1px solid {{dock/separator}};
+    border: 1px solid {{Dock/Separator}};
 }
 
 QDockWidget::title {
-    background: {{background}};
-    color: {{foreground}};
+    background: {{Background}};
+    color: {{Foreground}};
     padding: 6px;
-    border-bottom: 1px solid {{dock/separator}};
+    border-bottom: 1px solid {{Dock/Separator}};
 }
 
 QMainWindow::separator {
-    background: {{separator}};
+    background: {{Separator}};
     width: 2px;
     height: 2px;
 }
 
 QMainWindow::separator:hover { 
-    background: {{hover}};
+    background: {{Hover}};
 }
 
 QMenuBar {
-    background: {{background}};
-    color: {{foreground}};
-    border-bottom: 2px solid {{separator}};
+    background: {{Background}};
+    color: {{Foreground}};
+    border-bottom: 2px solid {{Separator}};
 }
 
 QStatusBar {
-    background: {{background}};
-    color: {{foreground}};
-    border-top: 2px solid {{separator}};
+    background: {{Background}};
+    color: {{Foreground}};
+    border-top: 2px solid {{Separator}};
 }

@@ -2,4 +2,9 @@
     <qresource prefix="/locale">
         <file alias="en">locale/en.json</file>
     </qresource>
+    <qresource prefix="/styles">
+        <file alias="dark">styles/dark.json</file>
+        <file alias="sheets">styles/sheets.json</file>
+        <file alias="main_window">styles/main_window.qss</file>
+    </qresource>
 </RCC>
