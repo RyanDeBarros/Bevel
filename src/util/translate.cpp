@@ -1,11 +1,14 @@
 #include <util/translate.hpp>
 
+#include <generated/colors.hpp>
+
 #include <QColor>
 #include <QCoreApplication>
 #include <QFile>
 #include <QJsonValue>
 
-#include <colors.h>
+namespace bevel
+{
 
 QString translate(const std::string_view string)
 {
@@ -55,3 +58,5 @@ QString retrieveStyleSheet(const QJsonValue& stylesheet)
 {
     return retrieveStyleSheet(stylesheet.toString());
 }
+
+} // namespace bevel

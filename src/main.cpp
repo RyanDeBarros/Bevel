@@ -2,7 +2,10 @@
 
 #include <gui/main_window.hpp>
 
-int main(int argc, char* argv[])
+namespace bevel
+{
+
+static int run(int argc, char* argv[])
 {
     QApplication app(argc, argv);
 
@@ -10,4 +13,11 @@ int main(int argc, char* argv[])
     window.show();
 
     return app.exec();
+}
+
+} // namespace bevel
+
+int main(int argc, char* argv[])
+{
+    return bevel::run(argc, argv);
 }

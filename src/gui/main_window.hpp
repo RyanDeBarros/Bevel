@@ -4,6 +4,9 @@
 
 class QDockWidget;
 
+namespace bevel
+{
+
 class BMainWindow
     : public QMainWindow
 {
@@ -19,3 +22,5 @@ private:
 private:
     std::vector<QDockWidget*> m_panelDocks;
 };
+
+} // namespace bevel

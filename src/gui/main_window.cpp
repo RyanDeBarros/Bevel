@@ -5,8 +5,11 @@
 #include <QScreen>
 #include <QStatusBar>
 
-#include <locale/en.h>
-#include <styles/sheets.h>
+#include <generated/locale/en.hpp>
+#include <generated/styles/sheets.hpp>
+
+namespace bevel
+{
 
 BMainWindow::BMainWindow(QWidget* parent)
     : QMainWindow(parent)
@@ -79,3 +82,5 @@ QDockWidget* BMainWindow::createPanelDock(const QString& title, QWidget* panel)
 void BMainWindow::connectPanels() const
 {
 }
+
+} // namespace bevel
