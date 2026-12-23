@@ -8,5 +8,6 @@ target_sources(bevel
         main.cpp
 )
 
+add_subdirectory(core)
 add_subdirectory(gui)
 add_subdirectory(util)

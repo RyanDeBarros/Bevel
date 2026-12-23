@@ -10,6 +10,7 @@ find_package(Qt6 REQUIRED COMPONENTS
     Gui
     Widgets
     OpenGL
+    Svg
 )
 
 include(FetchContent)
@@ -39,6 +40,7 @@ target_link_libraries(bevel
         Qt6::Gui
         Qt6::Widgets
         Qt6::OpenGL
+        Qt6::Svg
 )
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)

@@ -1,4 +1,4 @@
-#include <util/translate.hpp>
+#include <gui/translate.hpp>
 
 #include <generated/colors.hpp>
 

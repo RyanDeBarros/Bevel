@@ -18,7 +18,7 @@ keygen(
     VALUE_TYPE "QString"
     VALUE_DECLARATION "class QString;"
     OUTPUT_INCLUDE "#include <generated/strings.hpp>"
-    CPP_INCLUDES "#include <QString>" "#include \"util/translate.hpp\""
+    CPP_INCLUDES "#include <QString>" "#include \"gui/translate.hpp\""
     VALUE_CTOR "bevel::translate"
 )
 
@@ -33,7 +33,7 @@ keygen(
     VALUE_TYPE "QColor"
     VALUE_DECLARATION "class QColor;"
     OUTPUT_INCLUDE "#include <generated/colors.hpp>"
-    CPP_INCLUDES "#include <QColor>" "#include \"util/translate.hpp\""
+    CPP_INCLUDES "#include <QColor>" "#include \"gui/translate.hpp\""
     VALUE_CTOR "bevel::toColor"
 )
 
@@ -48,7 +48,7 @@ keygen(
     VALUE_TYPE "QString"
     VALUE_DECLARATION "class QString;"
     OUTPUT_INCLUDE "#include <generated/sheets.hpp>"
-    CPP_INCLUDES "#include <QString>" "#include \"util/translate.hpp\""
+    CPP_INCLUDES "#include <QString>" "#include \"gui/translate.hpp\""
     VALUE_CTOR "bevel::retrieveStyleSheet"
 )
 
