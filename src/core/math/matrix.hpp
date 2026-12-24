@@ -2,6 +2,8 @@
 
 #include <core/math/vector.hpp>
 
+class QTransform;
+
 namespace bevel
 {
 
@@ -125,13 +127,13 @@ public:
         return result;
     }
 
-    template<BDimension U>
-    BMat<T, Rows, U> operator*(const BMat<T, Cols, U>& o) const
+    template<BDimension OtherCols>
+    BMat<T, Rows, OtherCols> operator*(const BMat<T, Cols, OtherCols>& o) const
     {
-        BMat<T, Rows, U> result;
+        BMat<T, Rows, OtherCols> result;
         for (BDimension i = 0; i < Rows; ++i)
         {
-            for (BDimension j = 0; j < U; ++j)
+            for (BDimension j = 0; j < OtherCols; ++j)
             {
                 T& output = result.m_mat[j][i];
                 for (BDimension k = 0; k < Cols; ++k)
@@ -141,19 +143,21 @@ public:
         return result;
     }
 
-    BMat operator*(T scalar) const
+    template<typename U>
+    BMat<multiplication_result_t<T, U>, Rows, Cols> operator*(U scalar) const
     {
-        BMat result = *this;
+        BMat<multiplication_result_t<T, U>, Rows, Cols> result;
         for (BDimension i = 0; i < Cols; ++i)
-            result.m_vec[i] *= scalar;
+            result.m_mat[i] = m_mat[i] * scalar;
         return result;
     }
 
-    BMat operator/(T scalar) const
+    template<typename U>
+    BMat<division_result_t<T, U>, Rows, Cols> operator/(U scalar) const
     {
-        BMat result = *this;
+        BMat<division_result_t<T, U>, Rows, Cols> result;
         for (BDimension i = 0; i < Cols; ++i)
-            result.m_vec[i] /= scalar;
+            result.m_mat[i] = m_mat[i] / scalar;
         return result;
     }
 
@@ -166,7 +170,7 @@ public:
     {
         BMat result = *this;
         for (BDimension i = 0; i < Cols; ++i)
-            result.m_vec[i] = -result.m_vec[i];
+            result.m_mat[i] = -result.m_mat[i];
         return result;
     }
 
@@ -182,7 +186,24 @@ public:
         }
         return result;
     }
+
+    BMat<T, Cols, Rows> transpose() const
+    {
+        BMat<T, Cols, Rows> result;
+        for (BDimension i = 0; i < Cols; ++i)
+        {
+            for (BDimension j = 0; j < Rows; ++j)
+                result.m_mat[j][i] = m_mat[i][j];
+        }
+        return result;
+    }
 };
+
+template<typename T, BDimension Rows, BDimension Cols, typename U>
+inline auto operator*(U scalar, const BMat<T, Rows, Cols>& mat)
+{
+    return mat * scalar;
+}
 
 using BMat2x2 = BMat<float, 2, 2>;
 using BMat3x3 = BMat<float, 3, 3>;
@@ -190,5 +211,7 @@ using BMat3x3 = BMat<float, 3, 3>;
 extern BMat3x3 translationMatrix3x3(BVec2 translation);
 extern BMat3x3 rotationMatrix3x3(float rotation);
 extern BMat3x3 scaleMatrix3x3(BVec2 scale);
+
+extern QTransform convertTransform(const BMat3x3& matrix);
 
 } // namespace bevel

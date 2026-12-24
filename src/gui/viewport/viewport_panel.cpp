@@ -17,21 +17,74 @@ void BViewportPanel::paintEvent(QPaintEvent* event)
 {
     Q_UNUSED(event);
 
-    if (m_image.isNull())
-        return;
+    // TODO BRenderContext should accept BMat3x3 instead of QTransform and convert internally
 
     QPainter painter(this);
+    painter.translate(width() * 0.5, height() * 0.5);
+    painter.setWorldTransform(m_camera.convertTransform(), true);
 
-    QSize scaledSize = m_image.size();
-    scaledSize.scale(size(), Qt::KeepAspectRatio);
+    if (!m_image.isNull())
+    {
+        painter.save();
+        painter.setWorldTransform(m_imageTransform.convertMatrix(), true);
+        BVec2 offset{ -m_image.width() * 0.5f, -m_image.height() * 0.5f };
+        painter.setWorldTransform(convertTransform(translationMatrix3x3(offset)), true);
+        painter.drawImage(QPointF(0.f, 0.f), m_image);
+        painter.restore();
+    }
+}
 
-    QRect targetRect(
-        (width() - scaledSize.width()) / 2,
-        (height() - scaledSize.height()) / 2,
-        scaledSize.width(),
-        scaledSize.height()
-    );
-    painter.drawImage(targetRect, m_image);
+void BViewportPanel::mousePressEvent(QMouseEvent* event)
+{
+    if (event->button() == Qt::LeftButton)
+    {
+        m_camera.startPanning(convertPoint(event->position()));
+
+        setCursor(Qt::ClosedHandCursor);
+        event->accept();
+        return;
+    }
+
+    QWidget::mousePressEvent(event);
+}
+
+void BViewportPanel::mouseMoveEvent(QMouseEvent* event)
+{
+    if (m_camera.moveMouse(convertPoint(event->position())))
+    {
+        update();
+        event->accept();
+        return;
+    }
+
+    QWidget::mouseMoveEvent(event);
+}
+
+void BViewportPanel::mouseReleaseEvent(QMouseEvent* event)
+{
+    if (event->button() == Qt::LeftButton)
+    {
+        if (m_camera.stopPanning())
+        {
+            unsetCursor();
+            event->accept();
+            return;
+        }
+    }
+
+    QWidget::mouseReleaseEvent(event);
+}
+
+void BViewportPanel::wheelEvent(QWheelEvent* event)
+{
+    if (m_camera.zoom(convertPoint(event->position()), event->angleDelta().y(), convertSize(size())))
+    {
+        update();
+        event->accept();
+        return;
+    }
+
+    QWidget::wheelEvent(event);
 }
 
 void BViewportPanel::dragEnterEvent(QDragEnterEvent* event)

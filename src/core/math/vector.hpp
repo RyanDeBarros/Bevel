@@ -4,6 +4,11 @@
 
 #include <stdexcept>
 
+class QPoint;
+class QPointF;
+class QSize;
+class QSizeF;
+
 namespace bevel
 {
 
@@ -11,6 +16,9 @@ template<typename T, BDimension N>
 class BVec
 {
     static_assert(N >= 1 && N <= 4);
+
+    template<typename U, BDimension M>
+    friend class BVec;
 
     T m_vec[N];
 
@@ -57,6 +65,20 @@ public:
         m_vec[1] = std::move(y);
         m_vec[2] = std::move(z);
         m_vec[3] = std::move(w);
+    }
+
+    template<typename U> requires (!std::is_same_v<T, U>)
+    BVec(const BVec<U, N>& o)
+    {
+        for (BDimension i = 0; i < N; ++i)
+            m_vec[i] = static_cast<T>(o.m_vec[i]);
+    }
+
+    template<typename U> requires (!std::is_same_v<T, U>)
+    BVec(BVec<U, N>&& o) noexcept
+    {
+        for (BDimension i = 0; i < N; ++i)
+            m_vec[i] = static_cast<T>(o.m_vec[i]);
     }
 
     BVec(const BVec& o)
@@ -138,11 +160,12 @@ public:
         return result;
     }
 
-    BVec operator*(T scalar) const
+    template<typename U>
+    BVec<multiplication_result_t<T, U>, N> operator*(U scalar) const
     {
-        BVec result = *this;
+        BVec<multiplication_result_t<T, U>, N> result;
         for (BDimension i = 0; i < N; ++i)
-            result.m_vec[i] *= scalar;
+            result.m_vec[i] = m_vec[i] * scalar;
         return result;
     }
 
@@ -154,11 +177,12 @@ public:
         return result;
     }
 
-    BVec operator/(T scalar) const
+    template<typename U>
+    BVec<division_result_t<T, U>, N> operator/(U scalar) const
     {
-        BVec result = *this;
+        BVec<division_result_t<T, U>, N> result;
         for (BDimension i = 0; i < N; ++i)
-            result.m_vec[i] /= scalar;
+            result.m_vec[i] = m_vec[i] / scalar;
         return result;
     }
 
@@ -237,7 +261,22 @@ public:
     }
 };
 
+template<typename T, BDimension N, typename U>
+inline auto operator*(U scalar, BVec<T, N> vec)
+{
+    return vec * scalar;
+}
+
 using BVec2 = BVec<float, 2>;
 using BIVec2 = BVec<int, 2>;
+
+extern QPointF convertPoint(BVec2 pt);
+extern BVec2 convertPoint(QPointF pt);
+extern QPoint convertPoint(BIVec2 pt);
+extern BIVec2 convertPoint(QPoint pt);
+extern QSizeF convertSize(BVec2 size);
+extern BVec2 convertSize(QSizeF size);
+extern QSize convertSize(BIVec2 size);
+extern BIVec2 convertSize(QSize size);
 
 } // namespace bevel
