@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/media/media.hpp>
+#include <core/math/affine_transform.hpp>
 
 #include <memory>
 #include <vector>
@@ -8,12 +8,13 @@
 namespace bevel
 {
 
+class BMedia;
+
 struct BMediaNode
 {
     std::unique_ptr<BMedia> media;
     std::vector<BMediaNode> children;
-
-    // TODO affine transform
+    BAffineTransform transform;
 };
 
 class BMediaInstance
