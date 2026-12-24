@@ -1,5 +1,11 @@
 #include <gui/main_window.hpp>
 
+#include <gui/viewport/viewport_panel.hpp>
+
+#include <gui/hierarchy/hierarchy_panel.hpp>
+
+#include <gui/inspector/inspector_panel.hpp>
+
 #include <QDockWidget>
 #include <QMenuBar>
 #include <QScreen>
@@ -32,20 +38,20 @@ BMainWindow::BMainWindow(QWidget* parent)
 
 void BMainWindow::createPanels()
 {
-    auto* viewportPanel = new QWidget();
+    m_viewportPanel = new BViewportPanel();
     auto* viewportDock = createPanelDock(
         en::loadString(en::MainWindow::Viewport),
-        viewportPanel);
+        m_viewportPanel);
 
-    auto* inspectorPanel = new QWidget();
-    auto* inspectorDock = createPanelDock(
-        en::loadString(en::MainWindow::Inspector),
-        inspectorPanel);
-
-    auto* hierarchyPanel = new QWidget();
+    m_hierarchyPanel = new BHierarchyPanel();
     auto* hierarchyDock = createPanelDock(
         en::loadString(en::MainWindow::Hierarchy),
-        hierarchyPanel);
+        m_hierarchyPanel);
+
+    m_inspectorPanel = new BInspectorPanel();
+    auto* inspectorDock = createPanelDock(
+        en::loadString(en::MainWindow::Inspector),
+        m_inspectorPanel);
 
     splitDockWidget(hierarchyDock, viewportDock, Qt::Horizontal);
     splitDockWidget(viewportDock, inspectorDock, Qt::Horizontal);
@@ -81,6 +87,7 @@ QDockWidget* BMainWindow::createPanelDock(const QString& title, QWidget* panel)
 
 void BMainWindow::connectPanels() const
 {
+    connect(m_hierarchyPanel, &BHierarchyPanel::objectSelected, m_inspectorPanel, &BInspectorPanel::inspectObject);
 }
 
 } // namespace bevel
