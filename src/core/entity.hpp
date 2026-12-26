@@ -10,14 +10,17 @@
 namespace bevel
 {
 
+template<typename Entity>
+class BEntityHandle
+    : public BHandle
+{
+};
+
 template<typename Derived>
 class BEntity
 {
 public:
-    class BTypedHandle
-        : public BHandle
-    {
-    };
+    using BTypedHandle = BEntityHandle<Derived>;
 
     BEntity()
         : m_handle(newHandle(this))
@@ -143,7 +146,13 @@ private:
     BTypedHandle m_handle;
 };
 
-template<typename Derived>
-using BEntityHandle = BEntity<Derived>::BTypedHandle;
-
 } // namespace bevel
+
+template<typename Entity>
+struct std::hash<bevel::BEntityHandle<Entity>>
+{
+    size_t operator()(const bevel::BEntityHandle<Entity>& handle) const
+    {
+        return std::hash<bevel::BHandle>{}(handle);
+    }
+};

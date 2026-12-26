@@ -1,14 +1,15 @@
 #pragma once
 
-#include "core/entity.hpp"
+#include "core/objects/object.hpp"
+
+#include "core/entity_pool.hpp"
 
 namespace bevel
 {
 
-class BObject;
-
 class BDocument
 {
+    BEntityPool<BObject> m_objectPool;
     BEntityHandle<BObject> m_root;
 };
 

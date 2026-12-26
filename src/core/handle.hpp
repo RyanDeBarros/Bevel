@@ -1,5 +1,7 @@
 #pragma once
 
+#include <utility>
+
 namespace bevel
 {
 
@@ -10,6 +12,8 @@ public:
     BHandle(size_t index, size_t generation);
 
     static BHandle null();
+
+    bool operator==(const BHandle&) const = default;
 
     operator bool() const;
     bool valid() const;
@@ -23,3 +27,9 @@ private:
 };
 
 } // namespace bevel
+
+template<>
+struct std::hash<bevel::BHandle>
+{
+    size_t operator()(const bevel::BHandle&) const;
+};

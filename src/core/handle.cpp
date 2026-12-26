@@ -1,5 +1,7 @@
 #include "core/handle.hpp"
 
+#include "util/hash.hpp"
+
 namespace bevel
 {
 
@@ -41,3 +43,8 @@ size_t BHandle::generation() const
 }
 
 } // namespace bevel
+
+size_t std::hash<bevel::BHandle>::operator()(const bevel::BHandle& h) const
+{
+    return bevel::BHasher().with(h.index()).with(h.generation());
+}
