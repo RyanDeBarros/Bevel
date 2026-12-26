@@ -1,4 +1,4 @@
-#include <gui/inspector/inspector_panel.hpp>
+#include "gui/inspector/inspector_panel.hpp"
 
 namespace bevel
 {

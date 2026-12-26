@@ -1,4 +1,4 @@
-#include <gui/viewport/viewport_panel.hpp>
+#include "gui/viewport/viewport_panel.hpp"
 
 #include <QDropEvent>
 #include <QMimeData>

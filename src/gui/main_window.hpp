@@ -2,10 +2,14 @@
 
 #include <QMainWindow>
 
+#include <memory>
+
 class QDockWidget;
 
 namespace bevel
 {
+
+class BDocument;
 
 class BViewportPanel;
 class BHierarchyPanel;
@@ -16,6 +20,7 @@ class BMainWindow
 {
 public:
     explicit BMainWindow(QWidget* parent = nullptr);
+    ~BMainWindow();
 
 private:
     void createPanels();
@@ -28,6 +33,8 @@ private:
     BViewportPanel* m_viewportPanel = nullptr;
     BHierarchyPanel* m_hierarchyPanel = nullptr;
     BInspectorPanel* m_inspectorPanel = nullptr;
+
+    std::unique_ptr<BDocument> m_document;
 };
 
 } // namespace bevel

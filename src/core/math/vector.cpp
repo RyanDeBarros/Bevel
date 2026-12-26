@@ -1,4 +1,4 @@
-#include <core/math/vector.hpp>
+#include "core/math/vector.hpp"
 
 #include <QPoint>
 #include <QSize>

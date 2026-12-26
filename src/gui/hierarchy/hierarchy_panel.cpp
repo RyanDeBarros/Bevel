@@ -1,4 +1,4 @@
-#include <gui/hierarchy/hierarchy_panel.hpp>
+#include "gui/hierarchy/hierarchy_panel.hpp"
 
 namespace bevel
 {

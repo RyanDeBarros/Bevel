@@ -1,11 +1,11 @@
-#include <gui/translate.hpp>
-
-#include <generated/colors.hpp>
+#include "gui/translate.hpp"
 
 #include <QColor>
 #include <QCoreApplication>
 #include <QFile>
 #include <QJsonValue>
+
+#include <generated/colors.hpp>
 
 namespace bevel
 {

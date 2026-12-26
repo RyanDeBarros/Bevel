@@ -1,5 +1,7 @@
 #pragma once
 
+#include "core/entity.hpp"
+
 #include <memory>
 #include <vector>
 
@@ -10,15 +12,14 @@ class BRenderContext;
 class BModifier;
 
 class BObject
+    : public BEntity<BObject>
 {
 public:
     virtual ~BObject() = default;
 
-    void 
-
 private:
-    std::vector<std::unique_ptr<BObject>> m_children;
-    std::vector<std::unique_ptr<BModifier>> m_modifiers;
+    std::vector<BEntityHandle<BObject>> m_children;
+    std::vector<BEntityHandle<BModifier>> m_modifiers;
 };
 
 } // namespace bevel

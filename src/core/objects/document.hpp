@@ -1,6 +1,6 @@
 #pragma once
 
-#include <memory>
+#include "core/entity.hpp"
 
 namespace bevel
 {
@@ -9,7 +9,7 @@ class BObject;
 
 class BDocument
 {
-    std::unique_ptr<BObject> m_root;
+    BEntityHandle<BObject> m_root;
 };
 
 } // namespace bevel

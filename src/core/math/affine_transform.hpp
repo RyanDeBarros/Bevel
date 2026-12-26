@@ -1,7 +1,7 @@
 #pragma once
 
-#include <core/math/vector.hpp>
-#include <core/math/matrix.hpp>
+#include "core/math/vector.hpp"
+#include "core/math/matrix.hpp"
 
 namespace bevel
 {

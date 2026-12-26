@@ -1,10 +1,12 @@
-#include <gui/main_window.hpp>
+#include "gui/main_window.hpp"
 
-#include <gui/viewport/viewport_panel.hpp>
+#include "core/objects/document.hpp"
 
-#include <gui/hierarchy/hierarchy_panel.hpp>
+#include "gui/viewport/viewport_panel.hpp"
 
-#include <gui/inspector/inspector_panel.hpp>
+#include "gui/hierarchy/hierarchy_panel.hpp"
+
+#include "gui/inspector/inspector_panel.hpp"
 
 #include <QDockWidget>
 #include <QMenuBar>
@@ -20,6 +22,8 @@ namespace bevel
 BMainWindow::BMainWindow(QWidget* parent)
     : QMainWindow(parent)
 {
+    m_document = std::make_unique<BDocument>();
+
     setWindowTitle("Bevel");
     resize(1920, 1080);
     move(screen()->geometry().center() - frameGeometry().center());
@@ -35,6 +39,8 @@ BMainWindow::BMainWindow(QWidget* parent)
 
     setStyleSheet(sheets::loadStyleSheet(sheets::MainWindow));
 }
+
+BMainWindow::~BMainWindow() = default;
 
 void BMainWindow::createPanels()
 {
