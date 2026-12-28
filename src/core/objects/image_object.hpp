@@ -4,8 +4,6 @@
 
 #include "core/media/media_instance.hpp"
 
-class QString;
-
 namespace bevel
 {
 
@@ -17,9 +15,12 @@ class BImageObject
 public:
     BImageObject();
 
+    void paint(BRenderContext& ctx) override;
+
     bool load(const QString& imageFile);
 
-    void paint(BRenderContext& ctx) override;
+protected:
+    QString nameImpl() const override;
 
 private:
     const BImageMedia& image() const;

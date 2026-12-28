@@ -2,6 +2,8 @@
 
 #include "core/media/svg_media.hpp"
 
+#include <QFileInfo>
+
 namespace bevel
 {
 
@@ -10,14 +12,20 @@ BSvgObject::BSvgObject()
     m_media.media = std::make_unique<BSvgMedia>();
 }
 
-bool BSvgObject::load(const QString& svgFile)
+void BSvgObject::paint(BRenderContext& ctx)
+{
+    m_media.paint(ctx);
+    BObject::paint(ctx);
+}
+
+bool BSvgObject::load(QString svgFile)
 {
     return svg().load(svgFile);
 }
 
-void BSvgObject::paint(BRenderContext& ctx)
+QString BSvgObject::nameImpl() const
 {
-    m_media.paint(ctx);
+    return QFileInfo(svg().filename()).fileName();
 }
 
 const BSvgMedia& BSvgObject::svg() const

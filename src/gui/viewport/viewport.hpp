@@ -26,7 +26,7 @@ Q_SIGNALS:
     void fileDropped(BFileKind kind, const QString& file);
 
 public:
-    void followDocument(const BDocument& document);
+    void update(const BDocument& document);
 
 protected:
     void paintEvent(QPaintEvent* event) override;

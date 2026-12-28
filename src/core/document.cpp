@@ -13,8 +13,14 @@ namespace bevel
 BDocument::BDocument(QObject* parent)
     : QObject(parent)
 {
-    auto [handle, _] = m_objectPool.add<BObject>();
+    auto [handle, object] = m_objectPool.add<BObject>();
     m_objectRoot = handle;
+    object->overrideName(en::load(en::Object::RootObjectName));
+}
+
+BObjectHandle BDocument::objectRoot() const
+{
+    return m_objectRoot;
 }
 
 void BDocument::fileDropped(const BFileKind kind, const QString& file)
@@ -34,7 +40,7 @@ void BDocument::fileDropped(const BFileKind kind, const QString& file)
         }
 
         BObject::ref(m_objectRoot).addChild(handle);
-        Q_EMIT updateViewport();
+        Q_EMIT hierarchyChanged(*this);
         break;
     }
     case BFileKind::SvgImage:
@@ -50,7 +56,7 @@ void BDocument::fileDropped(const BFileKind kind, const QString& file)
         }
 
         BObject::ref(m_objectRoot).addChild(handle);
-        Q_EMIT updateViewport();
+        Q_EMIT hierarchyChanged(*this);
         break;
     }
     }

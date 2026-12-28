@@ -26,10 +26,27 @@ private:
     size_t m_generation;
 };
 
+template<typename Entity>
+class BEntityHandle
+    : public BHandle
+{
+public:
+    using BHandle::BHandle;
+};
+
 } // namespace bevel
 
 template<>
 struct std::hash<bevel::BHandle>
 {
     size_t operator()(const bevel::BHandle&) const;
+};
+
+template<typename Entity>
+struct std::hash<bevel::BEntityHandle<Entity>>
+{
+    size_t operator()(const bevel::BEntityHandle<Entity>& handle) const
+    {
+        return std::hash<bevel::BHandle>{}(handle);
+    }
 };

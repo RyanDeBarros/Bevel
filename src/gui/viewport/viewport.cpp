@@ -15,10 +15,10 @@ BViewport::BViewport(QWidget* parent)
     setAcceptDrops(true);
 }
 
-void BViewport::followDocument(const BDocument& document)
+void BViewport::update(const BDocument& document)
 {
     m_document = &document;
-    update();
+    QWidget::update();
 }
 
 void BViewport::paintEvent(QPaintEvent* event)
@@ -51,7 +51,7 @@ void BViewport::mouseMoveEvent(QMouseEvent* event)
 {
     if (m_camera.moveMouse(convertPoint(event->position())))
     {
-        update();
+        QWidget::update();
         event->accept();
         return;
     }
@@ -78,7 +78,7 @@ void BViewport::wheelEvent(QWheelEvent* event)
 {
     if (m_camera.zoom(convertPoint(event->position()), event->angleDelta().y(), convertSize(size())))
     {
-        update();
+        QWidget::update();
         event->accept();
         return;
     }
@@ -99,29 +99,24 @@ void BViewport::dropEvent(QDropEvent* event)
     if (!event->mimeData()->hasUrls())
         return;
 
-    QString file;
     for (const QUrl& url : event->mimeData()->urls())
     {
-        if (url.isLocalFile())
+        if (!url.isLocalFile())
+            continue;
+
+        QString file = url.toLocalFile();
+
+        if (file.endsWith(QStringLiteral(".bmp"), Qt::CaseInsensitive)
+            || file.endsWith(QStringLiteral(".png"), Qt::CaseInsensitive)
+            || file.endsWith(QStringLiteral(".jpg"), Qt::CaseInsensitive)
+            || file.endsWith(QStringLiteral(".jpeg"), Qt::CaseInsensitive))
         {
-            file = url.toLocalFile();
-            break;
+            Q_EMIT fileDropped(BFileKind::RasterImage, file);
         }
-    }
-
-    if (file.isEmpty())
-        return;
-
-    if (file.endsWith(QStringLiteral(".bmp"), Qt::CaseInsensitive)
-        || file.endsWith(QStringLiteral(".png"), Qt::CaseInsensitive)
-        || file.endsWith(QStringLiteral(".jpg"), Qt::CaseInsensitive)
-        || file.endsWith(QStringLiteral(".jpeg"), Qt::CaseInsensitive))
-    {
-        Q_EMIT fileDropped(BFileKind::RasterImage, file);
-    }
-    else if (file.endsWith(QStringLiteral(".svg"), Qt::CaseInsensitive))
-    {
-        Q_EMIT fileDropped(BFileKind::SvgImage, file);
+        else if (file.endsWith(QStringLiteral(".svg"), Qt::CaseInsensitive))
+        {
+            Q_EMIT fileDropped(BFileKind::SvgImage, file);
+        }
     }
 }
 

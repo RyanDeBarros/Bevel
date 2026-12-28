@@ -13,7 +13,18 @@ void BSvgMedia::paint(BRenderContext& ctx)
 
 bool BSvgMedia::load(const QString& file)
 {
-    return m_graphic.load(file);
+    if (m_graphic.load(file))
+    {
+        m_filename = file;
+        return true;
+    }
+    else
+        return false;
+}
+
+QString BSvgMedia::filename() const
+{
+    return m_filename;
 }
 
 } // namespace bevel

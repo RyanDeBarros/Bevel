@@ -21,15 +21,17 @@ public:
     explicit BDocument(QObject* parent = nullptr);
 
 Q_SIGNALS:
-    void updateViewport();
+    void hierarchyChanged(const BDocument&);
 
 public:
+    BObjectHandle objectRoot() const;
+
     void fileDropped(const BFileKind kind, const QString& file);
     void paint(BRenderContext& ctx) const;
 
 private:
     BEntityPool<BObject> m_objectPool;
-    BEntityHandle<BObject> m_objectRoot;
+    BObjectHandle m_objectRoot;
 };
 
 } // namespace bevel

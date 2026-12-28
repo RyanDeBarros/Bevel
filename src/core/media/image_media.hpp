@@ -16,10 +16,12 @@ public:
     void paint(BRenderContext& ctx) override;
 
     bool load(const QString& file);
+    QString filename() const;
 
 private:
     QImage m_image;
     BVec2 m_pivot = { 0.5f, 0.5f };
+    QString m_filename;
 };
 
 } // namespace bevel

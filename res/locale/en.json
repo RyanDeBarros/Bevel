@@ -15,5 +15,10 @@
         "CannotLoadFile": "Cannot load file",
         "ErrorOccurredLoadingRasterImage": "Error occurred when loading raster image: \"%1\"",
         "ErrorOccurredLoadingSvgImage": "Error occurred when loading svg image: \"%1\""
+    },
+
+    "Object": {
+        "DefaultObjectName": "Object #%1",
+        "RootObjectName": "Document"
     }
 }

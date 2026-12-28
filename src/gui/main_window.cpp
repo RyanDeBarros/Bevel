@@ -102,11 +102,17 @@ void BMainWindow::connectPanels()
     
     connect(
         m_document.get(),
-        &BDocument::updateViewport,
+        &BDocument::hierarchyChanged,
         &m_viewportPanel->viewport(),
-        qOverload<>(&BViewport::update));
+        &BViewport::update);
 
-    m_viewportPanel->viewport().followDocument(*m_document);
+    connect(
+        m_document.get(),
+        &BDocument::hierarchyChanged,
+        m_hierarchyPanel,
+        &BHierarchyPanel::updateTree);
+
+    Q_EMIT m_document->hierarchyChanged(*m_document);
 }
 
 } // namespace bevel

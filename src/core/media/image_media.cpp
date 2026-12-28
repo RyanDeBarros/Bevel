@@ -13,7 +13,18 @@ void BImageMedia::paint(BRenderContext& ctx)
 
 bool BImageMedia::load(const QString& file)
 {
-    return m_image.load(file);
+    if (m_image.load(file))
+    {
+        m_filename = file;
+        return true;
+    }
+    else
+        return false;
+}
+
+QString BImageMedia::filename() const
+{
+    return m_filename;
 }
 
 } // namespace bevel

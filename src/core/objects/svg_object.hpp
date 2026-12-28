@@ -17,9 +17,12 @@ class BSvgObject
 public:
     BSvgObject();
 
-    bool load(const QString& svgFile);
-
     void paint(BRenderContext& ctx) override;
+
+    bool load(QString svgFile);
+
+protected:
+    QString nameImpl() const override;
 
 private:
     const BSvgMedia& svg() const;
