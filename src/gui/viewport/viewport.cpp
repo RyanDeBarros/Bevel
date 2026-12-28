@@ -3,8 +3,8 @@
 #include "core/document.hpp"
 #include "core/render_context.hpp"
 
-#include <QDropEvent>
-#include <QMimeData>
+#include <QMouseEvent>
+#include <QWheelEvent>
 
 namespace bevel
 {
@@ -84,40 +84,6 @@ void BViewport::wheelEvent(QWheelEvent* event)
     }
 
     QWidget::wheelEvent(event);
-}
-
-void BViewport::dragEnterEvent(QDragEnterEvent* event)
-{
-    if (event->mimeData()->hasUrls())
-        event->acceptProposedAction();
-    else
-        event->ignore();
-}
-
-void BViewport::dropEvent(QDropEvent* event)
-{
-    if (!event->mimeData()->hasUrls())
-        return;
-
-    for (const QUrl& url : event->mimeData()->urls())
-    {
-        if (!url.isLocalFile())
-            continue;
-
-        QString file = url.toLocalFile();
-
-        if (file.endsWith(QStringLiteral(".bmp"), Qt::CaseInsensitive)
-            || file.endsWith(QStringLiteral(".png"), Qt::CaseInsensitive)
-            || file.endsWith(QStringLiteral(".jpg"), Qt::CaseInsensitive)
-            || file.endsWith(QStringLiteral(".jpeg"), Qt::CaseInsensitive))
-        {
-            Q_EMIT fileDropped(BFileKind::RasterImage, file);
-        }
-        else if (file.endsWith(QStringLiteral(".svg"), Qt::CaseInsensitive))
-        {
-            Q_EMIT fileDropped(BFileKind::SvgImage, file);
-        }
-    }
 }
 
 } // namespace bevel

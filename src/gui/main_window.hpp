@@ -22,6 +22,10 @@ public:
     explicit BMainWindow(QWidget* parent = nullptr);
     ~BMainWindow();
 
+protected:
+    void dragEnterEvent(QDragEnterEvent* event) override;
+    void dropEvent(QDropEvent* event) override;
+
 private:
     void createPanels();
     void createMenuBar();

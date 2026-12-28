@@ -10,7 +10,9 @@
 #include "gui/inspector/inspector_panel.hpp"
 
 #include <QDockWidget>
+#include <QDropEvent>
 #include <QMenuBar>
+#include <QMimeData>
 #include <QScreen>
 #include <QStatusBar>
 
@@ -42,6 +44,40 @@ BMainWindow::BMainWindow(QWidget* parent)
 }
 
 BMainWindow::~BMainWindow() = default;
+
+void BMainWindow::dragEnterEvent(QDragEnterEvent* event)
+{
+    if (event->mimeData()->hasUrls())
+        event->acceptProposedAction();
+    else
+        event->ignore();
+}
+
+void BMainWindow::dropEvent(QDropEvent* event)
+{
+    if (!event->mimeData()->hasUrls())
+        return;
+
+    for (const QUrl& url : event->mimeData()->urls())
+    {
+        if (!url.isLocalFile())
+            continue;
+
+        QString file = url.toLocalFile();
+
+        if (file.endsWith(QStringLiteral(".bmp"), Qt::CaseInsensitive)
+            || file.endsWith(QStringLiteral(".png"), Qt::CaseInsensitive)
+            || file.endsWith(QStringLiteral(".jpg"), Qt::CaseInsensitive)
+            || file.endsWith(QStringLiteral(".jpeg"), Qt::CaseInsensitive))
+        {
+            m_document->fileDropped(BFileKind::RasterImage, file);
+        }
+        else if (file.endsWith(QStringLiteral(".svg"), Qt::CaseInsensitive))
+        {
+            m_document->fileDropped(BFileKind::SvgImage, file);
+        }
+    }
+}
 
 void BMainWindow::createPanels()
 {
@@ -94,12 +130,6 @@ QDockWidget* BMainWindow::createPanelDock(const QString& title, QWidget* panel)
 
 void BMainWindow::connectPanels()
 {
-    connect(
-        &m_viewportPanel->viewport(),
-        &BViewport::fileDropped,
-        m_document.get(),
-        &BDocument::fileDropped);
-    
     connect(
         m_document.get(),
         &BDocument::hierarchyChanged,

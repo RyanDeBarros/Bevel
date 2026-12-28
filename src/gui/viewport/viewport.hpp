@@ -22,9 +22,6 @@ class BViewport
 public:
     explicit BViewport(QWidget* parent = nullptr);
 
-Q_SIGNALS:
-    void fileDropped(BFileKind kind, const QString& file);
-
 public:
     void update(const BDocument& document);
 
@@ -35,9 +32,6 @@ protected:
     void mouseMoveEvent(QMouseEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
     void wheelEvent(QWheelEvent* event) override;
-
-    void dragEnterEvent(QDragEnterEvent* event) override;
-    void dropEvent(QDropEvent* event) override;
 
 private:
     BCamera m_camera;
