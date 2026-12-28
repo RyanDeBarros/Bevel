@@ -11,9 +11,9 @@ void BImageMedia::paint(BRenderContext& ctx)
         ctx.drawImage(m_image, m_pivot);
 }
 
-void BImageMedia::load(const QString& file)
+bool BImageMedia::load(const QString& file)
 {
-    m_image.load(file);
+    return m_image.load(file);
 }
 
 } // namespace bevel

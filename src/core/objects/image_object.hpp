@@ -17,7 +17,7 @@ class BImageObject
 public:
     BImageObject();
 
-    void load(const QString& imageFile);
+    bool load(const QString& imageFile);
 
     void paint(BRenderContext& ctx) override;
 

@@ -3,6 +3,7 @@
 #include "core/math/affine_transform.hpp"
 
 #include <QPainter>
+#include <QSvgRenderer>
 
 namespace bevel
 {
@@ -35,6 +36,11 @@ void BRenderContext::drawImage(const QImage& image, BVec2 pivot)
     m_backend->painter.drawImage(
         QPointF(-image.width() * pivot.x(), -image.height() * pivot.y()),
         image);
+}
+
+void BRenderContext::drawSvg(QSvgRenderer& graphic)
+{
+    graphic.render(&m_backend->painter);
 }
 
 void BRenderContext::saveState()

@@ -4,6 +4,8 @@
 
 #include "core/media/media_instance.hpp"
 
+#include "core/file_kind.hpp"
+
 #include <QWidget>
 #include <QImage>
 
@@ -21,7 +23,7 @@ public:
     explicit BViewport(QWidget* parent = nullptr);
 
 Q_SIGNALS:
-    void imageDropped(const QString& file);
+    void fileDropped(BFileKind kind, const QString& file);
 
 public:
     void followDocument(const BDocument& document);

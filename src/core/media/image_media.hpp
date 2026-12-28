@@ -15,7 +15,7 @@ class BImageMedia
 public:
     void paint(BRenderContext& ctx) override;
 
-    void load(const QString& file);
+    bool load(const QString& file);
 
 private:
     QImage m_image;

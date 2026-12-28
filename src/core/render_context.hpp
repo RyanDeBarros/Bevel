@@ -6,6 +6,7 @@
 
 class QImage;
 class QPaintDevice;
+class QSvgRenderer;
 
 namespace bevel
 {
@@ -25,6 +26,7 @@ public:
 
     void applyTransform(const BAffineTransform& transform);
     void drawImage(const QImage& image, BVec2 pivot = { 0.5f, 0.5f });
+    void drawSvg(QSvgRenderer& graphic);
 
 private:
     void saveState();

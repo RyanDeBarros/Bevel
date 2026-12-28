@@ -3,17 +3,28 @@
 #include "core/objects/object.hpp"
 
 #include "core/entity_pool.hpp"
+#include "core/file_kind.hpp"
+
+#include <QObject>
+
+class QString;
 
 namespace bevel
 {
 
 class BDocument
+    : public QObject
 {
-public:
-    BEntityPool<BObject>& objectPool();
-    BEntityHandle<BObject> objectRoot() const;
-    void setObjectRoot(BEntityHandle<BObject> object);
+    Q_OBJECT;
 
+public:
+    using QObject::QObject;
+
+Q_SIGNALS:
+    void updateViewport();
+
+public:
+    void fileDropped(const BFileKind kind, const QString& file);
     void paint(BRenderContext& ctx) const;
 
 private:

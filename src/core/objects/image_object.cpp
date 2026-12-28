@@ -10,9 +10,9 @@ BImageObject::BImageObject()
     m_media.media = std::make_unique<BImageMedia>();
 }
 
-void BImageObject::load(const QString& imageFile)
+bool BImageObject::load(const QString& imageFile)
 {
-    image().load(imageFile);
+    return image().load(imageFile);
 }
 
 void BImageObject::paint(BRenderContext& ctx)

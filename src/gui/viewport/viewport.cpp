@@ -1,7 +1,6 @@
 #include "gui/viewport/viewport.hpp"
 
-#include "core/objects/document.hpp"
-
+#include "core/document.hpp"
 #include "core/render_context.hpp"
 
 #include <QDropEvent>
@@ -119,8 +118,11 @@ void BViewport::dropEvent(QDropEvent* event)
         || file.endsWith(QStringLiteral(".jpg"), Qt::CaseInsensitive)
         || file.endsWith(QStringLiteral(".jpeg"), Qt::CaseInsensitive))
     {
-        Q_EMIT imageDropped(file);
-        update();
+        Q_EMIT fileDropped(BFileKind::RasterImage, file);
+    }
+    else if (file.endsWith(QStringLiteral(".svg"), Qt::CaseInsensitive))
+    {
+        Q_EMIT fileDropped(BFileKind::SvgImage, file);
     }
 }
 
