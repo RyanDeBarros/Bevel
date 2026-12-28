@@ -95,12 +95,6 @@ QDockWidget* BMainWindow::createPanelDock(const QString& title, QWidget* panel)
 void BMainWindow::connectPanels()
 {
     connect(
-        m_hierarchyPanel,
-        &BHierarchyPanel::objectSelected,
-        m_inspectorPanel,
-        &BInspectorPanel::inspectObject);
-
-    connect(
         &m_viewportPanel->viewport(),
         &BViewport::fileDropped,
         m_document.get(),

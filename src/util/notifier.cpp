@@ -25,8 +25,6 @@ void postNotification(BLogLevel level, const QString& title, const QString& desc
         QMessageBox::critical(nullptr, title, description);
         break;
     }
-
-    // TODO log as well
 }
 
 } // namespace bevel

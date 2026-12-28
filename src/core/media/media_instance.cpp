@@ -11,8 +11,6 @@ void BMediaInstance::paint(BRenderContext& ctx)
 {
     auto _ = BRenderTransaction(ctx);
 
-    // TODO sort by z-index
-
     ctx.applyTransform(transform);
 
     if (media)

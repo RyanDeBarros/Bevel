@@ -5,8 +5,6 @@ namespace bevel
 
 void BObject::paint(BRenderContext& ctx)
 {
-    // TODO sort by z-index
-
     for (BEntityHandle<BObject> child : m_children)
         BObject::ref(child).paint(ctx);
 }

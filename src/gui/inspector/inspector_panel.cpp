@@ -8,9 +8,4 @@ BInspectorPanel::BInspectorPanel(QWidget* parent)
 {
 }
 
-void BInspectorPanel::inspectObject(BObject* object)
-{
-    // TODO
-}
-
 } // namespace bevel

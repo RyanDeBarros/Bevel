@@ -12,8 +12,6 @@ class BInspectorPanel
 {
 public:
     explicit BInspectorPanel(QWidget* parent = nullptr);
-
-    void inspectObject(BObject* object);
 };
 
 } // namespace bevel

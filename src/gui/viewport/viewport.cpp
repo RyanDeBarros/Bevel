@@ -112,7 +112,6 @@ void BViewport::dropEvent(QDropEvent* event)
     if (file.isEmpty())
         return;
 
-    // TODO add support for .tif/.tiff, .webp, and .tga with Qt Image Formats module.
     if (file.endsWith(QStringLiteral(".bmp"), Qt::CaseInsensitive)
         || file.endsWith(QStringLiteral(".png"), Qt::CaseInsensitive)
         || file.endsWith(QStringLiteral(".jpg"), Qt::CaseInsensitive)

@@ -14,9 +14,6 @@ class BHierarchyPanel
 
 public:
     explicit BHierarchyPanel(QWidget* parent = nullptr);
-
-signals:
-    void objectSelected(BObject* object);
 };
 
 } // namespace bevel
