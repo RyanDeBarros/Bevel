@@ -8,7 +8,7 @@ namespace bevel
 void BSvgMedia::paint(BRenderContext& ctx)
 {
     if (m_graphic.isValid())
-        ctx.drawSvg(m_graphic);
+        ctx.drawSvg(m_graphic, m_graphic.viewBoxF());
 }
 
 bool BSvgMedia::load(const QString& file)

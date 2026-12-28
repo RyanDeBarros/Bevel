@@ -38,9 +38,11 @@ void BRenderContext::drawImage(const QImage& image, BVec2 pivot)
         image);
 }
 
-void BRenderContext::drawSvg(QSvgRenderer& graphic)
+void BRenderContext::drawSvg(QSvgRenderer& graphic, QRectF bounds, BVec2 pivot)
 {
-    graphic.render(&m_backend->painter);
+    bounds.moveLeft(bounds.left() - pivot.x() * bounds.width());
+    bounds.moveTop(bounds.top() - pivot.y() * bounds.height());
+    graphic.render(&m_backend->painter, bounds);
 }
 
 void BRenderContext::saveState()
