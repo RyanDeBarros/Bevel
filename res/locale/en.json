@@ -9,5 +9,11 @@
         "Inspector": "Inspector",
 
         "Ready": "Ready"
+    },
+
+    "Document": {
+        "CannotLoadFile": "Cannot load file",
+        "ErrorOccurredLoadingRasterImage": "Error occurred when loading raster image: \"%1\"",
+        "ErrorOccurredLoadingSvgImage": "Error occurred when loading svg image: \"%1\""
     }
 }

@@ -46,7 +46,7 @@ QString retrieveStyleSheet(const QString& stylesheet)
         QRegularExpressionMatch match = matches.next();
 
         QString variable = match.captured(1);
-        QString replacement = dark::loadColor(variable).name();
+        QString replacement = dark::load(variable).name();
 
         content.replace(match.captured(0), replacement);
     }

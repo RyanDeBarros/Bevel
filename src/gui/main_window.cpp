@@ -36,9 +36,9 @@ BMainWindow::BMainWindow(QWidget* parent)
     createMenuBar();
     connectPanels();
 
-    statusBar()->showMessage(en::loadString(en::MainWindow::Ready));
+    statusBar()->showMessage(en::load(en::MainWindow::Ready));
 
-    setStyleSheet(sheets::loadStyleSheet(sheets::MainWindow));
+    setStyleSheet(sheets::load(sheets::MainWindow));
 }
 
 BMainWindow::~BMainWindow() = default;
@@ -47,17 +47,17 @@ void BMainWindow::createPanels()
 {
     m_viewportPanel = new BViewportPanel();
     auto* viewportDock = createPanelDock(
-        en::loadString(en::MainWindow::Viewport),
+        en::load(en::MainWindow::Viewport),
         m_viewportPanel);
 
     m_hierarchyPanel = new BHierarchyPanel();
     auto* hierarchyDock = createPanelDock(
-        en::loadString(en::MainWindow::Hierarchy),
+        en::load(en::MainWindow::Hierarchy),
         m_hierarchyPanel);
 
     m_inspectorPanel = new BInspectorPanel();
     auto* inspectorDock = createPanelDock(
-        en::loadString(en::MainWindow::Inspector),
+        en::load(en::MainWindow::Inspector),
         m_inspectorPanel);
 
     splitDockWidget(hierarchyDock, viewportDock, Qt::Horizontal);
@@ -68,7 +68,7 @@ void BMainWindow::createPanels()
 
 void BMainWindow::createMenuBar()
 {
-    auto* window_menu = menuBar()->addMenu(en::loadString(en::MainWindow::Menu::Window));
+    auto* window_menu = menuBar()->addMenu(en::load(en::MainWindow::Menu::Window));
 
     for (auto* dock : m_panelDocks)
         window_menu->addAction(dock->toggleViewAction());

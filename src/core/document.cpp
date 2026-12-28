@@ -3,6 +3,10 @@
 #include "core/objects/image_object.hpp"
 #include "core/objects/svg_object.hpp"
 
+#include "util/notifier.hpp"
+
+#include <generated/locale/en.hpp>
+
 namespace bevel
 {
 
@@ -18,10 +22,16 @@ void BDocument::fileDropped(const BFileKind kind, const QString& file)
     switch (kind)
     {
     case BFileKind::RasterImage:
-    {
+    {   
         auto [handle, object] = m_objectPool.add<BImageObject>();
         if (!object->load(file))
-            return; // TODO log/notify error
+        {
+            postNotification(
+                BLogLevel::Error,
+                en::load(en::Document::CannotLoadFile),
+                en::load(en::Document::ErrorOccurredLoadingRasterImage).arg(file));
+            return;
+        }
 
         BObject::ref(m_objectRoot).addChild(handle);
         Q_EMIT updateViewport();
@@ -31,7 +41,13 @@ void BDocument::fileDropped(const BFileKind kind, const QString& file)
     {
         auto [handle, object] = m_objectPool.add<BSvgObject>();
         if (!object->load(file))
-            return; // TODO log/notify error
+        {
+            postNotification(
+                BLogLevel::Error,
+                en::load(en::Document::CannotLoadFile),
+                en::load(en::Document::ErrorOccurredLoadingSvgImage).arg(file));
+            return;
+        }
 
         BObject::ref(m_objectRoot).addChild(handle);
         Q_EMIT updateViewport();
