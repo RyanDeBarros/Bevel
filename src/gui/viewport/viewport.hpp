@@ -2,6 +2,8 @@
 
 #include "gui/viewport/camera.hpp"
 
+#include "core/media/media_instance.hpp"
+
 #include <QWidget>
 #include <QImage>
 
@@ -28,9 +30,7 @@ protected:
 private:
     BCamera m_camera;
 
-    QImage m_image;
-    BAffineTransform m_imageTransform;
-    BVec2 m_imagePivot = { 0.5f, 0.5f };
+    BMediaInstance m_media;
 };
 
 } // namespace bevel

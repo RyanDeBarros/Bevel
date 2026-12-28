@@ -1,5 +1,7 @@
 #include "gui/viewport/viewport.hpp"
 
+#include "core/media/image_media.hpp"
+
 #include "core/render_context.hpp"
 
 #include <QDropEvent>
@@ -21,14 +23,7 @@ void BViewport::paintEvent(QPaintEvent* event)
     BRenderContext ctx(*this);
     ctx.applyTransform(m_camera.transform());
 
-    if (auto _ = BRenderTransaction(ctx))
-    {
-        if (!m_image.isNull())
-        {
-            ctx.applyTransform(m_imageTransform);
-            ctx.drawImage(m_image, m_imagePivot);
-        }
-    }
+    m_media.paint(ctx);
 }
 
 void BViewport::mousePressEvent(QMouseEvent* event)
@@ -116,7 +111,9 @@ void BViewport::dropEvent(QDropEvent* event)
         || file.endsWith(QStringLiteral(".jpg"), Qt::CaseInsensitive)
         || file.endsWith(QStringLiteral(".jpeg"), Qt::CaseInsensitive))
     {
-        m_image.load(file);
+        auto image = std::make_unique<BImageMedia>();
+        image->load(file);
+        m_media.media = std::move(image);
         update();
     }
 }

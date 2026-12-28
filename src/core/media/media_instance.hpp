@@ -9,17 +9,15 @@ namespace bevel
 {
 
 class BMedia;
+class BRenderContext;
 
-struct BMediaNode
+struct BMediaInstance
 {
     std::unique_ptr<BMedia> media;
-    std::vector<BMediaNode> children;
+    std::vector<BMediaInstance> children;
     BAffineTransform transform;
-};
 
-class BMediaInstance
-{
-    BMediaNode m_root;
+    void paint(BRenderContext& ctx);
 };
 
 } // namespace bevel
