@@ -8,7 +8,7 @@ namespace bevel
 class BCamera
 {
 public:
-    QTransform convertTransform() const;
+    const BAffineTransform& transform() const;
 
     void startPanning(BVec2 at);
     bool stopPanning();

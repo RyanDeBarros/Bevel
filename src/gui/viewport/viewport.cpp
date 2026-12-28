@@ -1,8 +1,9 @@
 #include "gui/viewport/viewport.hpp"
 
+#include "core/render_context.hpp"
+
 #include <QDropEvent>
 #include <QMimeData>
-#include <QPainter>
 
 namespace bevel
 {
@@ -17,20 +18,16 @@ void BViewport::paintEvent(QPaintEvent* event)
 {
     Q_UNUSED(event);
 
-    // TODO BRenderContext should accept BMat3x3 instead of QTransform and convert internally
+    BRenderContext ctx(*this);
+    ctx.applyTransform(m_camera.transform());
 
-    QPainter painter(this);
-    painter.translate(width() * 0.5, height() * 0.5);
-    painter.setWorldTransform(m_camera.convertTransform(), true);
-
-    if (!m_image.isNull())
+    if (auto _ = BRenderTransaction(ctx))
     {
-        painter.save();
-        painter.setWorldTransform(m_imageTransform.convertMatrix(), true);
-        BVec2 offset{ -m_image.width() * 0.5f, -m_image.height() * 0.5f };
-        painter.setWorldTransform(convertTransform(translationMatrix3x3(offset)), true);
-        painter.drawImage(QPointF(0.f, 0.f), m_image);
-        painter.restore();
+        if (!m_image.isNull())
+        {
+            ctx.applyTransform(m_imageTransform);
+            ctx.drawImage(m_image, m_imagePivot);
+        }
     }
 }
 

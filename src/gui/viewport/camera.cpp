@@ -5,6 +5,11 @@
 namespace bevel
 {
 
+const BAffineTransform& BCamera::transform() const
+{
+    return m_transform;
+}
+
 void BCamera::startPanning(BVec2 at)
 {
     m_panning = true;
@@ -61,11 +66,6 @@ bool BCamera::zoom(BVec2 at, float by, BIVec2 viewportSize)
     };
 
     return true;
-}
-
-QTransform BCamera::convertTransform() const
-{
-    return m_transform.convertMatrix();
 }
 
 } // namespace bevel

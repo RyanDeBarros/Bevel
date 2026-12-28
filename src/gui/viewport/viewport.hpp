@@ -30,6 +30,7 @@ private:
 
     QImage m_image;
     BAffineTransform m_imageTransform;
+    BVec2 m_imagePivot = { 0.5f, 0.5f };
 };
 
 } // namespace bevel
