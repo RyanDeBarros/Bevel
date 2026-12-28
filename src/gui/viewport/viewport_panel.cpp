@@ -12,8 +12,13 @@ BViewportPanel::BViewportPanel(QWidget* parent)
 {
     auto* layout = new QVBoxLayout(this);
 
-    auto* viewport = new BViewport();
-    layout->addWidget(viewport);
+    m_viewport = new BViewport();
+    layout->addWidget(m_viewport);
+}
+
+BViewport& BViewportPanel::viewport()
+{
+    return *m_viewport;
 }
 
 } // namespace bevel

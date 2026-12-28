@@ -10,11 +10,21 @@
 namespace bevel
 {
 
+class BDocument;
+
 class BViewport
     : public QWidget
 {
+    Q_OBJECT;
+
 public:
     explicit BViewport(QWidget* parent = nullptr);
+
+Q_SIGNALS:
+    void imageDropped(const QString& file);
+
+public:
+    void followDocument(const BDocument& document);
 
 protected:
     void paintEvent(QPaintEvent* event) override;
@@ -29,8 +39,7 @@ protected:
 
 private:
     BCamera m_camera;
-
-    BMediaInstance m_media;
+    const BDocument* m_document = nullptr;
 };
 
 } // namespace bevel

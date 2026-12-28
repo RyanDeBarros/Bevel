@@ -2,6 +2,7 @@
 
 #include "core/entity.hpp"
 
+#include <concepts>
 #include <memory>
 #include <unordered_map>
 
@@ -12,13 +13,14 @@ template<typename Entity>
 class BEntityPool
 {
 public:
-    template<typename... Args>
-    BEntityHandle<Entity> add(Args&&... args)
+    template<std::derived_from<Entity> EntityClass, typename... Args>
+    std::pair<BEntityHandle<Entity>, EntityClass*> add(Args&&... args)
     {
-        auto ptr = std::make_unique<Entity>(std::forward<Args>(args)...);
+        auto ptr = std::make_unique<EntityClass>(std::forward<Args>(args)...);
+        EntityClass* raw = ptr.get();
         auto handle = ptr->handle();
         m_entities.emplace(handle, std::move(ptr));
-        return handle;
+        return { handle, raw };
     }
 
     bool remove(BEntityHandle<Entity> handle)

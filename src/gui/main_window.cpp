@@ -1,8 +1,10 @@
 #include "gui/main_window.hpp"
 
 #include "core/objects/document.hpp"
+#include "core/objects/image_object.hpp"
 
 #include "gui/viewport/viewport_panel.hpp"
+#include "gui/viewport/viewport.hpp"
 
 #include "gui/hierarchy/hierarchy_panel.hpp"
 
@@ -91,9 +93,22 @@ QDockWidget* BMainWindow::createPanelDock(const QString& title, QWidget* panel)
     return dock;
 }
 
-void BMainWindow::connectPanels() const
+void BMainWindow::connectPanels()
 {
     connect(m_hierarchyPanel, &BHierarchyPanel::objectSelected, m_inspectorPanel, &BInspectorPanel::inspectObject);
+
+    connect(&m_viewportPanel->viewport(), &BViewport::imageDropped, this, &BMainWindow::imageDropped);
+
+    m_viewportPanel->viewport().followDocument(*m_document);
+}
+
+void BMainWindow::imageDropped(const QString& file)
+{
+    auto [handle, object] = m_document->objectPool().add<BImageObject>();
+    object->load(file);
+
+    // TODO add to tree instead of setting root
+    m_document->setObjectRoot(handle);
 }
 
 } // namespace bevel

@@ -26,7 +26,9 @@ private:
     void createPanels();
     void createMenuBar();
     QDockWidget* createPanelDock(const QString& title, QWidget* panel);
-    void connectPanels() const;
+    void connectPanels();
+
+    void imageDropped(const QString& file);
 
 private:
     std::vector<QDockWidget*> m_panelDocks;

@@ -14,6 +14,8 @@ template<typename Entity>
 class BEntityHandle
     : public BHandle
 {
+public:
+    using BHandle::BHandle;
 };
 
 template<typename Derived>
@@ -122,7 +124,7 @@ private:
         if (s_freeSlots.empty())
         {
             BTypedHandle handle(s_lut.size(), 1);
-            s_lut.push_back(with);
+            s_lut.push_back(static_cast<Derived*>(with));
             s_generations.push_back(handle.generation());
             return handle;
         }
@@ -131,17 +133,17 @@ private:
             BTypedHandle top = s_freeSlots.top();
             s_freeSlots.pop();
             BTypedHandle handle(top.index(), top.generation() + 1);
-            s_lut[handle.index()] = with;
+            s_lut[handle.index()] = static_cast<Derived*>(with);
             s_generations[handle.index()] = handle.generation();
             return handle;
         }
     }
 
 private:
-    static std::mutex s_mutex;
-    static std::vector<Derived*> s_lut;
-    static std::vector<size_t> s_generations;
-    static std::stack<BTypedHandle> s_freeSlots;
+    inline static std::mutex s_mutex{};
+    inline static std::vector<Derived*> s_lut{};
+    inline static std::vector<size_t> s_generations{};
+    inline static std::stack<BTypedHandle> s_freeSlots{};
 
     BTypedHandle m_handle;
 };

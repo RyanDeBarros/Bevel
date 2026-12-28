@@ -1,6 +1,6 @@
 #include "gui/viewport/viewport.hpp"
 
-#include "core/media/image_media.hpp"
+#include "core/objects/document.hpp"
 
 #include "core/render_context.hpp"
 
@@ -16,14 +16,22 @@ BViewport::BViewport(QWidget* parent)
     setAcceptDrops(true);
 }
 
+void BViewport::followDocument(const BDocument& document)
+{
+    m_document = &document;
+    update();
+}
+
 void BViewport::paintEvent(QPaintEvent* event)
 {
     Q_UNUSED(event);
 
-    BRenderContext ctx(*this);
-    ctx.applyTransform(m_camera.transform());
-
-    m_media.paint(ctx);
+    if (m_document)
+    {
+        BRenderContext ctx(*this);
+        ctx.applyTransform(m_camera.transform());
+        m_document->paint(ctx);
+    }
 }
 
 void BViewport::mousePressEvent(QMouseEvent* event)
@@ -111,9 +119,7 @@ void BViewport::dropEvent(QDropEvent* event)
         || file.endsWith(QStringLiteral(".jpg"), Qt::CaseInsensitive)
         || file.endsWith(QStringLiteral(".jpeg"), Qt::CaseInsensitive))
     {
-        auto image = std::make_unique<BImageMedia>();
-        image->load(file);
-        m_media.media = std::move(image);
+        Q_EMIT imageDropped(file);
         update();
     }
 }
