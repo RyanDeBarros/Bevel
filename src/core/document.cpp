@@ -6,6 +6,13 @@
 namespace bevel
 {
 
+BDocument::BDocument(QObject* parent)
+    : QObject(parent)
+{
+    auto [handle, _] = m_objectPool.add<BObject>();
+    m_objectRoot = handle;
+}
+
 void BDocument::fileDropped(const BFileKind kind, const QString& file)
 {
     switch (kind)
@@ -16,8 +23,7 @@ void BDocument::fileDropped(const BFileKind kind, const QString& file)
         if (!object->load(file))
             return; // TODO log/notify error
 
-        // TODO add to tree instead of setting root
-        m_objectRoot = handle;
+        BObject::ref(m_objectRoot).addChild(handle);
         Q_EMIT updateViewport();
         break;
     }
@@ -27,8 +33,7 @@ void BDocument::fileDropped(const BFileKind kind, const QString& file)
         if (!object->load(file))
             return; // TODO log/notify error
 
-        // TODO add to tree instead of setting root
-        m_objectRoot = handle;
+        BObject::ref(m_objectRoot).addChild(handle);
         Q_EMIT updateViewport();
         break;
     }

@@ -18,7 +18,7 @@ class BDocument
     Q_OBJECT;
 
 public:
-    using QObject::QObject;
+    explicit BDocument(QObject* parent = nullptr);
 
 Q_SIGNALS:
     void updateViewport();

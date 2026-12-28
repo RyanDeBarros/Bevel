@@ -17,7 +17,9 @@ class BObject
 public:
     virtual ~BObject() = default;
 
-    virtual void paint(BRenderContext& ctx) = 0;
+    virtual void paint(BRenderContext& ctx);
+
+    void addChild(BEntityHandle<BObject> child);
 
 private:
     std::vector<BEntityHandle<BObject>> m_children;
