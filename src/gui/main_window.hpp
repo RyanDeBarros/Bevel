@@ -32,6 +32,8 @@ private:
     QDockWidget* createPanelDock(const QString& title, QWidget* panel);
     void connectPanels();
 
+    void emitHierarchyChanged() const;
+
 private:
     std::vector<QDockWidget*> m_panelDocks;
     BViewportPanel* m_viewportPanel = nullptr;

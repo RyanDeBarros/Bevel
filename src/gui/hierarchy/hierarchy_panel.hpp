@@ -18,20 +18,29 @@ class BObject;
 class BHierarchyPanel
     : public QWidget
 {
+    Q_OBJECT;
+
 public:
     explicit BHierarchyPanel(QWidget* parent = nullptr);
 
+Q_SIGNALS:
+    void objectSelected(BEntityHandle<BObject> object);
+
+public:
     void updateTree(const BDocument& document);
 
 private:
     void addObjectToTree(
         BEntityHandle<BObject> handle,
         QTreeWidgetItem* item,
-        const std::unordered_set<BEntityHandle<BObject>>& expandedObjects);
+        const std::unordered_set<BEntityHandle<BObject>>& expandedObjects,
+        const std::unordered_set<BEntityHandle<BObject>>& selectedObjects);
 
     void buildExpandedObjectsSet(
         QTreeWidgetItem* item,
         std::unordered_set<BEntityHandle<BObject>>& expandedObjects);
+
+    void treeDoubleClicked(QTreeWidgetItem* item, int column);
 
 private:
     QTreeWidget* m_tree = nullptr;

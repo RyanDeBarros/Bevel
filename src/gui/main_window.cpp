@@ -131,6 +131,18 @@ QDockWidget* BMainWindow::createPanelDock(const QString& title, QWidget* panel)
 void BMainWindow::connectPanels()
 {
     connect(
+        m_hierarchyPanel,
+        &BHierarchyPanel::objectSelected,
+        m_inspectorPanel,
+        &BInspectorPanel::selectObject);
+
+    connect(
+        m_inspectorPanel,
+        &BInspectorPanel::updateHierarchy,
+        this,
+        &BMainWindow::emitHierarchyChanged);
+
+    connect(
         m_document.get(),
         &BDocument::hierarchyChanged,
         &m_viewportPanel->viewport(),
@@ -142,6 +154,11 @@ void BMainWindow::connectPanels()
         m_hierarchyPanel,
         &BHierarchyPanel::updateTree);
 
+    emitHierarchyChanged();
+}
+
+void BMainWindow::emitHierarchyChanged() const
+{
     Q_EMIT m_document->hierarchyChanged(*m_document);
 }
 

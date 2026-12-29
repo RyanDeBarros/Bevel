@@ -20,5 +20,9 @@
     "Object": {
         "DefaultObjectName": "Object #%1",
         "RootObjectName": "Document"
+    },
+
+    "Inspector": {
+        "Name": "Name"
     }
 }
