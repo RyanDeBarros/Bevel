@@ -3,6 +3,7 @@
 #include <QColor>
 #include <QCoreApplication>
 #include <QFile>
+#include <QIcon>
 #include <QJsonValue>
 
 #include <generated/colors.hpp>
@@ -57,6 +58,11 @@ QString retrieveStyleSheet(const QString& stylesheet)
 QString retrieveStyleSheet(const QJsonValue& stylesheet)
 {
     return retrieveStyleSheet(stylesheet.toString());
+}
+
+QIcon toIcon(const QJsonValue& icon)
+{
+    return QIcon(icon.toString());
 }
 
 } // namespace bevel

@@ -6,6 +6,7 @@ set(GENERATED_FOLDER "${CMAKE_CURRENT_BINARY_DIR}/generated")
 set(LOCALE_CPP "${GENERATED_FOLDER}/strings.cpp")
 set(COLORS_CPP "${GENERATED_FOLDER}/colors.cpp")
 set(SHEETS_CPP "${GENERATED_FOLDER}/sheets.cpp")
+set(ICONS_CPP "${GENERATED_FOLDER}/icon_decl.cpp")
 
 keygen(
     INPUT_JSON "${CMAKE_SOURCE_DIR}/res/locale/en.json"
@@ -52,6 +53,21 @@ keygen(
     VALUE_CTOR "bevel::retrieveStyleSheet"
 )
 
+keygen(
+    INPUT_JSON "${CMAKE_SOURCE_DIR}/res/icons/icons.json"
+    KEYS_H "${GENERATED_FOLDER}/icons.hpp"
+    OUTPUT_H "${GENERATED_FOLDER}/icon_decl.hpp"
+    OUTPUT_CPP "${ICONS_CPP}"
+    QRC_PATH ":/icons/icons"
+    NAMESPACE "icons"
+    KEY_TYPE "Icon"
+    VALUE_TYPE "QIcon"
+    VALUE_DECLARATION "class QIcon;"
+    OUTPUT_INCLUDE "#include <generated/icon_decl.hpp>"
+    CPP_INCLUDES "#include <QIcon>" "#include \"gui/translate.hpp\""
+    VALUE_CTOR "bevel::toIcon"
+)
+
 target_include_directories(bevel
     PRIVATE
         "${CMAKE_CURRENT_BINARY_DIR}"
@@ -63,4 +79,5 @@ target_sources(bevel
         "${LOCALE_CPP}"
         "${COLORS_CPP}"
         "${SHEETS_CPP}"
+        "${ICONS_CPP}"
 )

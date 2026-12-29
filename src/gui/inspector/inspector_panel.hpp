@@ -4,12 +4,13 @@
 
 #include <QWidget>
 
-class QLineEdit;
+class QTabWidget;
 
 namespace bevel
 {
 
 class BObject;
+class BObjectInfoTab;
 
 class BInspectorPanel
     : public QWidget
@@ -26,12 +27,10 @@ public:
     void selectObject(BEntityHandle<BObject> handle);
 
 private:
-    void nameChanged(const QString& name) const;
-
-private:
     BEntityHandle<BObject> m_handle;
 
-    QLineEdit* m_nameEdit = nullptr;
+    QTabWidget* m_tabWidget = nullptr;
+    BObjectInfoTab* m_objectInfoTab = nullptr;
 };
 
 } // namespace bevel

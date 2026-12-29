@@ -61,7 +61,7 @@ def write_struct(canvas: StringIO, struct: str, tabs: int):
 def write_key_declaration(canvas: StringIO, tabs: int, data: dict, in_struct: bool, current_key_path: list[str]):
     for key, subdata in data.items():
         if type(subdata) is str:
-            val = len(KEY_PATHS)
+            val = len(KEY_PATHS) + 1
             KEY_PATHS.append(current_key_path + [key])
             write_line(canvas, tabs, f"{"static" if in_struct else "inline"} const {KEY_TYPE} {key} = {val};")
 
@@ -139,7 +139,11 @@ def write_list_loader(canvas: StringIO, tabs: int):
 def write_output_function(canvas: StringIO, tabs: int):
     with write_block(canvas, tabs, f"{VALUE_TYPE} load({KEY_TYPE} key)", '') as inner_tabs:
         write_line(canvas, inner_tabs, "static auto list = loadList();")
-        write_line(canvas, inner_tabs, "return list[key];")
+        
+        with write_block(canvas, inner_tabs, "if (key > 0 && key <= list.size())", '') as if_tabs:
+            write_line(canvas, if_tabs, "return list[key - 1];")
+            
+        write_line(canvas, inner_tabs, "throw std::runtime_error(\"Key out of list range\");")
 
 
 def write_string_loader(canvas: StringIO, tabs: int):
@@ -150,7 +154,7 @@ def write_string_loader(canvas: StringIO, tabs: int):
             expected = ", ".join(f"QStringLiteral({json.dumps(key)})" for key in key_path)
 
             write_line(canvas, inner_tabs, f"if (parts == QStringList{{{expected}}})")
-            write_line(canvas, inner_tabs + 1, f"return load({index});")
+            write_line(canvas, inner_tabs + 1, f"return load({index + 1});")
 
         write_newline(canvas)
         write_line(canvas, inner_tabs, 'throw std::out_of_range("Unknown key path: " + key_path.toStdString());')
@@ -173,9 +177,7 @@ def write_output_implementation(output_cpp: Path, cpp_includes: str):
 
     with write_namespace(canvas, tabs, NAMESPACE) as inner_tabs:
         write_list_loader(canvas, inner_tabs)
-        write_newline(canvas)
         write_output_function(canvas, inner_tabs)
-        write_newline(canvas)
         write_string_loader(canvas, inner_tabs)
 
     output_cpp.parent.mkdir(parents=True, exist_ok=True)

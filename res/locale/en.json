@@ -23,6 +23,10 @@
     },
 
     "Inspector": {
-        "Name": "Name"
+        "ObjectInfoTab": "Object Info",
+
+        "ObjectInfo": {
+            "Name": "Name"
+        }
     }
 }

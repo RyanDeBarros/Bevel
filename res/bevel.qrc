@@ -7,4 +7,9 @@
         <file alias="sheets">styles/sheets.json</file>
         <file alias="main_window">styles/main_window.qss</file>
     </qresource>
+    <qresource prefix="/icons">
+        <file alias="icons">icons/icons.json</file>
+        <file alias="properties">icons/properties.svg</file>
+        <file alias="properties_rotated">icons/properties_rotated.svg</file>
+    </qresource>
 </RCC>
