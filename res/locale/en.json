@@ -22,7 +22,8 @@
     },
 
     "Inspector": {
-        "ObjectInfoTab": "Object Info",
+        "ObjectInfoTab": "Object info",
+        "LockObject": "Lock object in panel",
 
         "ObjectInfo": {
             "Header": {

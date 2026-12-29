@@ -5,6 +5,7 @@
 #include <QWidget>
 
 class QTabWidget;
+class QToolButton;
 
 namespace bevel
 {
@@ -28,8 +29,12 @@ public:
     void selectObject(BEntityHandle<BObject> handle);
 
 private:
-    BEntityHandle<BObject> m_handle;
+    void lockObjectToggled(bool locked);
 
+private:
+    BEntityHandle<BObject> m_handle;
+    
+    QToolButton* m_lockButton = nullptr;
     QTabWidget* m_tabWidget = nullptr;
     BObjectInfoTab* m_objectInfoTab = nullptr;
 };

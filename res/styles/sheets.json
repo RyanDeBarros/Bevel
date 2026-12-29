@@ -1,3 +1,7 @@
 {
-    "MainWindow": "main_window"
+    "MainWindow": "main_window",
+
+    "ToolButton": {
+        "NoCheckedOverlay": "tool_button/no_checked_overlay"
+    }
 }

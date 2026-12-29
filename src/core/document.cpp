@@ -96,8 +96,6 @@ void BDocument::moveHandle(BObjectHandle handle, BObjectHandle parentHandle, siz
         newParent->insertChild(newIndex, handle);
     else
         m_objectRoots.insert(m_objectRoots.begin() + newIndex, handle);
-
-    Q_EMIT hierarchyChanged(*this);
 }
 
 } // namespace bevel
