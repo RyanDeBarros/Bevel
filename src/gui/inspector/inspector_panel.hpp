@@ -22,6 +22,7 @@ public:
 
 Q_SIGNALS:
     void nameChanged() const;
+    void transformChanged() const;
 
 public:
     void selectObject(BEntityHandle<BObject> handle);

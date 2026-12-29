@@ -2,7 +2,7 @@
 
 #include "core/objects/object.hpp"
 
-#include "core/media/media_instance.hpp"
+#include "core/media/svg_media.hpp"
 
 class QString;
 
@@ -15,21 +15,16 @@ class BSvgObject
     : public BObject
 {
 public:
-    BSvgObject();
-
-    void paint(BRenderContext& ctx) override;
+    using BObject::BObject;
 
     bool load(QString svgFile);
 
 protected:
+    void paintImpl(BRenderContext& ctx) override;
     QString nameImpl() const override;
 
 private:
-    const BSvgMedia& svg() const;
-    BSvgMedia& svg();
-
-private:
-    BMediaInstance m_media;
+    BSvgMedia m_media;
 };
 
 } // namespace bevel

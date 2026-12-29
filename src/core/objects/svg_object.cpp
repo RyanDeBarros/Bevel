@@ -7,35 +7,20 @@
 namespace bevel
 {
 
-BSvgObject::BSvgObject()
+bool BSvgObject::load(QString svgFile)
 {
-    m_media.media = std::make_unique<BSvgMedia>();
+    return m_media.load(svgFile);
 }
 
-void BSvgObject::paint(BRenderContext& ctx)
+void BSvgObject::paintImpl(BRenderContext& ctx)
 {
     m_media.paint(ctx);
     BObject::paint(ctx);
 }
 
-bool BSvgObject::load(QString svgFile)
-{
-    return svg().load(svgFile);
-}
-
 QString BSvgObject::nameImpl() const
 {
-    return QFileInfo(svg().filename()).fileName();
-}
-
-const BSvgMedia& BSvgObject::svg() const
-{
-    return static_cast<const BSvgMedia&>(*m_media.media);
-}
-
-BSvgMedia& BSvgObject::svg()
-{
-    return static_cast<BSvgMedia&>(*m_media.media);
+    return QFileInfo(m_media.filename()).fileName();
 }
 
 } // namespace bevel

@@ -1,6 +1,7 @@
 target_sources(bevel
     PRIVATE
         main_window.cpp
+        separators.cpp
         translate.cpp
 )
 

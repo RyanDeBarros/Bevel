@@ -2,7 +2,7 @@
 
 #include "core/objects/object.hpp"
 
-#include "core/media/media_instance.hpp"
+#include "core/media/image_media.hpp"
 
 namespace bevel
 {
@@ -13,21 +13,16 @@ class BImageObject
     : public BObject
 {
 public:
-    BImageObject();
-
-    void paint(BRenderContext& ctx) override;
+    using BObject::BObject;
 
     bool load(const QString& imageFile);
 
 protected:
+    void paintImpl(BRenderContext& ctx) override;
     QString nameImpl() const override;
 
 private:
-    const BImageMedia& image() const;
-    BImageMedia& image();
-
-private:
-    BMediaInstance m_media;
+    BImageMedia m_media;
 };
 
 } // namespace bevel

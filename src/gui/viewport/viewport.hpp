@@ -2,8 +2,6 @@
 
 #include "gui/viewport/camera.hpp"
 
-#include "core/media/media_instance.hpp"
-
 #include "core/file_kind.hpp"
 
 #include <QWidget>
@@ -23,6 +21,7 @@ public:
     explicit BViewport(QWidget* parent = nullptr);
 
 public:
+    void update();
     void update(const BDocument& document);
 
 protected:

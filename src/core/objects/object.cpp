@@ -1,5 +1,7 @@
 #include "core/objects/object.hpp"
 
+#include "core/render_context.hpp"
+
 #include <generated/locale/en.hpp>
 
 namespace bevel
@@ -7,8 +9,24 @@ namespace bevel
 
 void BObject::paint(BRenderContext& ctx)
 {
+    BRenderTransaction _(ctx);
+
+    ctx.applyTransform(m_transform);
+
+    paintImpl(ctx);
+
     for (BEntityHandle<BObject> child : m_children)
         BObject::ref(child).paint(ctx);
+}
+
+const BAffineTransform& BObject::transform() const
+{
+    return m_transform;
+}
+
+BAffineTransform& BObject::transform()
+{
+    return m_transform;
 }
 
 QString BObject::name() const
@@ -29,6 +47,10 @@ void BObject::addChild(BEntityHandle<BObject> child)
 std::vector<BEntityHandle<BObject>> BObject::children() const
 {
     return m_children;
+}
+
+void BObject::paintImpl(BRenderContext&)
+{
 }
 
 QString BObject::nameImpl() const

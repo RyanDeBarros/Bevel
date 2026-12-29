@@ -26,7 +26,16 @@
         "ObjectInfoTab": "Object Info",
 
         "ObjectInfo": {
-            "Name": "Name"
+            "Header": {
+                "General": "General",
+                "Transform": "Transform"
+            },
+
+            "Name": "Name",
+
+            "Translation": "Translation",
+            "Rotation": "Rotation",
+            "Scale": "Scale"
         }
     }
 }

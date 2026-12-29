@@ -146,13 +146,19 @@ void BMainWindow::connectPanels()
         m_document.get(),
         &BDocument::hierarchyChanged,
         &m_viewportPanel->viewport(),
-        &BViewport::update);
+        qOverload<const BDocument&>(&BViewport::update));
 
     connect(
         m_document.get(),
         &BDocument::hierarchyChanged,
         m_hierarchyPanel,
         &BHierarchyPanel::rebuildTree);
+
+    connect(
+        m_inspectorPanel,
+        &BInspectorPanel::transformChanged,
+        &m_viewportPanel->viewport(),
+        qOverload<>(&BViewport::update));
 
     Q_EMIT m_document->hierarchyChanged(*m_document);
 }

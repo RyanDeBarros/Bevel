@@ -15,10 +15,15 @@ BViewport::BViewport(QWidget* parent)
     setAcceptDrops(true);
 }
 
+void BViewport::update()
+{
+    QWidget::update();
+}
+
 void BViewport::update(const BDocument& document)
 {
     m_document = &document;
-    QWidget::update();
+    update();
 }
 
 void BViewport::paintEvent(QPaintEvent* event)

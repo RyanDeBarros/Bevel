@@ -4,6 +4,8 @@
 
 #include <QWidget>
 
+class QDoubleSpinBox;
+class QFormLayout;
 class QLineEdit;
 
 namespace bevel
@@ -21,17 +23,27 @@ public:
 
 Q_SIGNALS:
     void nameChanged() const;
+    void transformChanged() const;
 
 public:
     void selectObject(BEntityHandle<BObject> handle);
 
 private:
-    void nameChanged(const QString& name) const;
+    void myNameChanged(const QString& name) const;
+    void myTransformChanged() const;
 
 private:
     BEntityHandle<BObject> m_handle;
 
+    QWidget* m_container = nullptr;
+
     QLineEdit* m_nameEdit = nullptr;
+
+    QDoubleSpinBox* m_translationX;
+    QDoubleSpinBox* m_translationY;
+    QDoubleSpinBox* m_rotation;
+    QDoubleSpinBox* m_scaleX;
+    QDoubleSpinBox* m_scaleY;
 };
 
 
