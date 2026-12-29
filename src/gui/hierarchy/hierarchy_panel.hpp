@@ -27,7 +27,8 @@ Q_SIGNALS:
     void objectSelected(BEntityHandle<BObject> object);
 
 public:
-    void updateTree(const BDocument& document);
+    void rebuildTree(const BDocument& document);
+    void syncTreeItems();
 
 private:
     void addObjectToTree(
@@ -39,6 +40,8 @@ private:
     void buildExpandedObjectsSet(
         QTreeWidgetItem* item,
         std::unordered_set<BEntityHandle<BObject>>& expandedObjects);
+
+    void syncTreeItem(QTreeWidgetItem* item);
 
     void treeDoubleClicked(QTreeWidgetItem* item, int column);
 

@@ -22,7 +22,7 @@ BHierarchyPanel::BHierarchyPanel(QWidget* parent)
     connect(m_tree, &QTreeWidget::itemDoubleClicked, this, &BHierarchyPanel::treeDoubleClicked);
 }
 
-void BHierarchyPanel::updateTree(const BDocument& document)
+void BHierarchyPanel::rebuildTree(const BDocument& document)
 {
     std::unordered_set<BObjectHandle> expandedObjects;
 
@@ -32,12 +32,18 @@ void BHierarchyPanel::updateTree(const BDocument& document)
     std::unordered_set<BObjectHandle> selectedObjects;
     for (auto* item : m_tree->selectedItems())
     {
-        auto handle = item->data(0, s_ObjectRole).value<BObjectHandle>();
+        const auto handle = item->data(0, s_ObjectRole).value<BObjectHandle>();
         selectedObjects.insert(handle);
     }
 
     m_tree->clear();
     addObjectToTree(document.objectRoot(), new QTreeWidgetItem(m_tree), expandedObjects, selectedObjects);
+}
+
+void BHierarchyPanel::syncTreeItems()
+{
+    for (int i = 0; i < m_tree->topLevelItemCount(); ++i)
+        syncTreeItem(m_tree->topLevelItem(i));
 }
 
 void BHierarchyPanel::addObjectToTree(
@@ -61,7 +67,7 @@ void BHierarchyPanel::buildExpandedObjectsSet(
     QTreeWidgetItem* item,
     std::unordered_set<BObjectHandle>& expandedObjects)
 {
-    auto handle = item->data(0, s_ObjectRole).value<BObjectHandle>();
+    const auto handle = item->data(0, s_ObjectRole).value<BObjectHandle>();
     
     if (item->isExpanded())
         expandedObjects.insert(handle);
@@ -70,9 +76,17 @@ void BHierarchyPanel::buildExpandedObjectsSet(
         buildExpandedObjectsSet(item->child(i), expandedObjects);
 }
 
+void BHierarchyPanel::syncTreeItem(QTreeWidgetItem* item)
+{
+    const auto handle = item->data(0, s_ObjectRole).value<BObjectHandle>();
+    item->setText(0, BObject::ref(handle).name());
+    for (int i = 0; i < item->childCount(); ++i)
+        syncTreeItem(item->child(i));
+}
+
 void BHierarchyPanel::treeDoubleClicked(QTreeWidgetItem* item, int column)
 {
-    auto handle = item->data(column, s_ObjectRole).value<BObjectHandle>();
+    const auto handle = item->data(column, s_ObjectRole).value<BObjectHandle>();
     Q_EMIT objectSelected(handle);
 }
 

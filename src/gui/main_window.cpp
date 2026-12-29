@@ -138,9 +138,9 @@ void BMainWindow::connectPanels()
 
     connect(
         m_inspectorPanel,
-        &BInspectorPanel::updateHierarchy,
-        this,
-        &BMainWindow::emitHierarchyChanged);
+        &BInspectorPanel::nameChanged,
+        m_hierarchyPanel,
+        &BHierarchyPanel::syncTreeItems);
 
     connect(
         m_document.get(),
@@ -152,13 +152,8 @@ void BMainWindow::connectPanels()
         m_document.get(),
         &BDocument::hierarchyChanged,
         m_hierarchyPanel,
-        &BHierarchyPanel::updateTree);
+        &BHierarchyPanel::rebuildTree);
 
-    emitHierarchyChanged();
-}
-
-void BMainWindow::emitHierarchyChanged() const
-{
     Q_EMIT m_document->hierarchyChanged(*m_document);
 }
 

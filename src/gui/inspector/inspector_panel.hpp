@@ -21,7 +21,7 @@ public:
     explicit BInspectorPanel(QWidget* parent = nullptr);
 
 Q_SIGNALS:
-    void updateHierarchy() const;
+    void nameChanged() const;
 
 public:
     void selectObject(BEntityHandle<BObject> handle);

@@ -20,7 +20,7 @@ BObjectInfoTab::BObjectInfoTab(QWidget* parent)
     m_nameEdit->setDisabled(true);
     form->addRow(en::load(en::Inspector::ObjectInfo::Name), m_nameEdit);
 
-    connect(m_nameEdit, &QLineEdit::textChanged, this, &BObjectInfoTab::nameChanged);
+    connect(m_nameEdit, &QLineEdit::textChanged, this, qOverload<const QString&>(&BObjectInfoTab::nameChanged));
 }
 
 void BObjectInfoTab::selectObject(BEntityHandle<BObject> handle)
@@ -44,7 +44,7 @@ void BObjectInfoTab::nameChanged(const QString& name) const
         return;
 
     object->overrideName(name);
-    Q_EMIT updateHierarchy();
+    Q_EMIT nameChanged();
 }
 
 } // namespace bevel

@@ -26,7 +26,7 @@ BInspectorPanel::BInspectorPanel(QWidget* parent)
     int objectInfoIndex = m_tabWidget->addTab(m_objectInfoTab, icons::load(icons::PropertiesRotated), {});
     m_tabWidget->setTabToolTip(objectInfoIndex, en::load(en::Inspector::ObjectInfoTab));
 
-    connect(m_objectInfoTab, &BObjectInfoTab::updateHierarchy, this, &BInspectorPanel::updateHierarchy);
+    connect(m_objectInfoTab, qOverload<>(&BObjectInfoTab::nameChanged), this, &BInspectorPanel::nameChanged);
 }
 
 void BInspectorPanel::selectObject(BEntityHandle<BObject> handle)
