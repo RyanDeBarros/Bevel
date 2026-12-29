@@ -18,8 +18,7 @@
     },
 
     "Object": {
-        "DefaultObjectName": "Object #%1",
-        "RootObjectName": "Document"
+        "DefaultObjectName": "Object #%1"
     },
 
     "Inspector": {

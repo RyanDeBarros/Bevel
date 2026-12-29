@@ -16,27 +16,11 @@ BHierarchyTreeWidget::BHierarchyTreeWidget(QWidget* parent)
     setDefaultDropAction(Qt::MoveAction);
 }
 
-void BHierarchyTreeWidget::startDrag(Qt::DropActions supportedActions)
-{
-    auto* item = currentItem();
-    if (!item || !item->parent())
-        return;
-
-    QTreeWidget::startDrag(supportedActions);
-}
-
 void BHierarchyTreeWidget::dropEvent(QDropEvent* event)
 {
     auto* draggedItem = currentItem();
 
-    if (!draggedItem || !draggedItem->parent())
-    {
-        event->ignore();
-        return;
-    }
-
-    auto* targetItem = itemAt(event->position().toPoint());
-    if (targetItem && !targetItem->parent())
+    if (!draggedItem)
     {
         event->ignore();
         return;
@@ -46,12 +30,17 @@ void BHierarchyTreeWidget::dropEvent(QDropEvent* event)
 
     if (event->isAccepted())
     {
+        setCurrentItem(draggedItem);
+
         auto* newParentItem = draggedItem->parent();
-        const int newIndex = newParentItem ? newParentItem->indexOfChild(draggedItem) : 0;
+        const int newIndex = newParentItem
+            ? newParentItem->indexOfChild(draggedItem)
+            : indexOfTopLevelItem(draggedItem);
 
-        draggedItem->setSelected(true);
-
-        Q_EMIT itemMoved(draggedItem, newParentItem, newIndex);
+        if (newIndex >= 0)
+        {
+            Q_EMIT itemMoved(*draggedItem, newParentItem, newIndex);
+        }
     }
 }
 

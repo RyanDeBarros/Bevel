@@ -26,6 +26,7 @@ public:
 
 Q_SIGNALS:
     void objectSelected(BEntityHandle<BObject> object);
+    void objectMoved(BEntityHandle<BObject> handle, BEntityHandle<BObject> parentHandle, size_t newIndex);
 
 public:
     void rebuildTree(const BDocument& document);
@@ -45,7 +46,7 @@ private:
     void syncTreeItem(QTreeWidgetItem* item);
 
     void treeDoubleClicked(QTreeWidgetItem* item, int column);
-    void itemMoved(QTreeWidgetItem* item, QTreeWidgetItem* newParent, int newIndex);
+    void itemMoved(QTreeWidgetItem& item, QTreeWidgetItem* newParent, size_t newIndex);
 
 private:
     BHierarchyTreeWidget* m_tree = nullptr;

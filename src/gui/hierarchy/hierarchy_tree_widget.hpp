@@ -16,10 +16,9 @@ public:
     explicit BHierarchyTreeWidget(QWidget* parent = nullptr);
 
 Q_SIGNALS:
-    void itemMoved(QTreeWidgetItem* item, QTreeWidgetItem* newParent, int newIndex);
+    void itemMoved(QTreeWidgetItem& item, QTreeWidgetItem* newParent, size_t newIndex);
 
 protected:
-    void startDrag(Qt::DropActions supportedActions) override;
     void dropEvent(QDropEvent* event) override;
 };
 

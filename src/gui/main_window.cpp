@@ -137,10 +137,16 @@ void BMainWindow::connectPanels()
         &BInspectorPanel::selectObject);
 
     connect(
-        m_inspectorPanel,
-        &BInspectorPanel::nameChanged,
         m_hierarchyPanel,
-        &BHierarchyPanel::syncTreeItems);
+        &BHierarchyPanel::objectMoved,
+        m_document.get(),
+        &BDocument::moveHandle);
+
+    connect(
+        m_document.get(),
+        &BDocument::hierarchyChanged,
+        m_hierarchyPanel,
+        &BHierarchyPanel::rebuildTree);
 
     connect(
         m_document.get(),
@@ -149,10 +155,10 @@ void BMainWindow::connectPanels()
         qOverload<const BDocument&>(&BViewport::update));
 
     connect(
-        m_document.get(),
-        &BDocument::hierarchyChanged,
+        m_inspectorPanel,
+        &BInspectorPanel::nameChanged,
         m_hierarchyPanel,
-        &BHierarchyPanel::rebuildTree);
+        &BHierarchyPanel::syncTreeItems);
 
     connect(
         m_inspectorPanel,

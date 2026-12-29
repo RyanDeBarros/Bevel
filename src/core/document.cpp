@@ -13,14 +13,11 @@ namespace bevel
 BDocument::BDocument(QObject* parent)
     : QObject(parent)
 {
-    auto [handle, object] = m_objectPool.add<BObject>();
-    m_objectRoot = handle;
-    object->overrideName(en::load(en::Object::RootObjectName));
 }
 
-BObjectHandle BDocument::objectRoot() const
+const std::vector<BObjectHandle>& BDocument::objectRoots() const
 {
-    return m_objectRoot;
+    return m_objectRoots;
 }
 
 void BDocument::fileDropped(const BFileKind kind, const QString& file)
@@ -39,7 +36,7 @@ void BDocument::fileDropped(const BFileKind kind, const QString& file)
             return;
         }
 
-        BObject::ref(m_objectRoot).addChild(handle);
+        m_objectRoots.push_back(handle);
         Q_EMIT hierarchyChanged(*this);
         break;
     }
@@ -55,7 +52,7 @@ void BDocument::fileDropped(const BFileKind kind, const QString& file)
             return;
         }
 
-        BObject::ref(m_objectRoot).addChild(handle);
+        m_objectRoots.push_back(handle);
         Q_EMIT hierarchyChanged(*this);
         break;
     }
@@ -64,8 +61,13 @@ void BDocument::fileDropped(const BFileKind kind, const QString& file)
 
 void BDocument::paint(BRenderContext& ctx) const
 {
-    if (auto ptr = BObject::ptr(m_objectRoot))
-        ptr->paint(ctx);
+    for (BObjectHandle root : m_objectRoots)
+        BObject::ref(root).paint(ctx);
+}
+
+void BDocument::moveHandle(BObjectHandle handle, BObjectHandle parentHandle, size_t newIndex)
+{
+    // TODO
 }
 
 } // namespace bevel

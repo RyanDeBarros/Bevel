@@ -37,7 +37,8 @@ void BHierarchyPanel::rebuildTree(const BDocument& document)
     }
 
     m_tree->clear();
-    addObjectToTree(document.objectRoot(), new QTreeWidgetItem(m_tree), expandedObjects, selectedObjects);
+    for (BObjectHandle root : document.objectRoots())
+        addObjectToTree(root, new QTreeWidgetItem(m_tree), expandedObjects, selectedObjects);
 }
 
 void BHierarchyPanel::syncTreeItems()
@@ -90,15 +91,14 @@ void BHierarchyPanel::treeDoubleClicked(QTreeWidgetItem* item, int column)
     Q_EMIT objectSelected(handle);
 }
 
-void BHierarchyPanel::itemMoved(QTreeWidgetItem* item, QTreeWidgetItem* newParent, int newIndex)
+void BHierarchyPanel::itemMoved(QTreeWidgetItem& item, QTreeWidgetItem* newParent, size_t newIndex)
 {
-    if (!item || !newParent)
-        return;
+    BObjectHandle handle = item.data(0, s_objectRole).value<BObjectHandle>();
+    BObjectHandle parentHandle = newParent
+        ? newParent->data(0, s_objectRole).value<BObjectHandle>()
+        : BObjectHandle{};
 
-    BObjectHandle handle = item->data(0, s_objectRole).value<BObjectHandle>();
-    BObjectHandle parentHandle = newParent->data(0, s_objectRole).value<BObjectHandle>();
-
-    // TODO re-parent/re-order
+    Q_EMIT objectMoved(handle, parentHandle, newIndex);
 }
 
 } // namespace bevel
