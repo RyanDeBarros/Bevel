@@ -2,6 +2,8 @@
 
 #include <utility>
 
+class QDataStream;
+
 namespace bevel
 {
 
@@ -35,6 +37,9 @@ public:
 };
 
 } // namespace bevel
+
+extern QDataStream& operator<<(QDataStream& out, const bevel::BHandle& handle);
+extern QDataStream& operator>>(QDataStream& in, bevel::BHandle& handle);
 
 template<>
 struct std::hash<bevel::BHandle>

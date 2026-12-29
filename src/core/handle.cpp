@@ -2,6 +2,8 @@
 
 #include "util/hash.hpp"
 
+#include <QDataStream>
+
 namespace bevel
 {
 
@@ -43,6 +45,20 @@ size_t BHandle::generation() const
 }
 
 } // namespace bevel
+
+QDataStream& operator<<(QDataStream& out, const bevel::BHandle& handle)
+{
+    return out << handle.index() << handle.generation();
+}
+
+QDataStream& operator>>(QDataStream& in, bevel::BHandle& handle)
+{
+    size_t index;
+    size_t generation;
+    in >> index >> generation;
+    handle = bevel::BHandle(index, generation);
+    return in;
+}
 
 size_t std::hash<bevel::BHandle>::operator()(const bevel::BHandle& h) const
 {

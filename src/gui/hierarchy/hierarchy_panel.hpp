@@ -13,6 +13,7 @@ namespace bevel
 {
 
 class BDocument;
+class BHierarchyTreeWidget;
 class BObject;
 
 class BHierarchyPanel
@@ -44,9 +45,10 @@ private:
     void syncTreeItem(QTreeWidgetItem* item);
 
     void treeDoubleClicked(QTreeWidgetItem* item, int column);
+    void itemMoved(QTreeWidgetItem* item, QTreeWidgetItem* newParent, int newIndex);
 
 private:
-    QTreeWidget* m_tree = nullptr;
+    BHierarchyTreeWidget* m_tree = nullptr;
 };
 
 } // namespace bevel

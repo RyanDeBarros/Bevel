@@ -15,7 +15,6 @@ bool BSvgObject::load(QString svgFile)
 void BSvgObject::paintImpl(BRenderContext& ctx)
 {
     m_media.paint(ctx);
-    BObject::paint(ctx);
 }
 
 QString BSvgObject::nameImpl() const
