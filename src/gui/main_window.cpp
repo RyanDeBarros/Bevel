@@ -17,7 +17,7 @@
 #include <QStatusBar>
 
 #include <generated/locale/en.hpp>
-#include <generated/styles/sheets.hpp>
+#include <generated/sheets.hpp>
 
 namespace bevel
 {

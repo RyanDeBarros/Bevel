@@ -6,7 +6,7 @@
 #include <QIcon>
 #include <QJsonValue>
 
-#include <generated/colors.hpp>
+#include <generated/color_decl.hpp>
 
 namespace bevel
 {
@@ -28,7 +28,7 @@ QColor toColor(const QJsonValue& color)
 
 QString retrieveStyleSheet(const QString& stylesheet)
 {
-    const QString qrc_path = QStringLiteral(":/styles/") + stylesheet;
+    const QString qrc_path = QStringLiteral(":/sheets/") + stylesheet;
 
     QFile file(qrc_path);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text))

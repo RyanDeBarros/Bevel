@@ -6,7 +6,7 @@
 
 #include <generated/icons.hpp>
 #include <generated/locale/en.hpp>
-#include <generated/styles/sheets.hpp>
+#include <generated/sheets.hpp>
 
 #include <QHBoxLayout>
 #include <QTabWidget>
