@@ -67,7 +67,37 @@ void BDocument::paint(BRenderContext& ctx) const
 
 void BDocument::moveHandle(BObjectHandle handle, BObjectHandle parentHandle, size_t newIndex)
 {
-    // TODO
+    BObject& object = BObject::ref(handle);
+    BObject* newParent = BObject::ptr(parentHandle);
+
+    if (BObject* oldParent = BObject::ptr(object.parent()))
+    {
+        if (newParent == oldParent && newIndex == object.siblingPosition())
+            return;
+
+        object.unparent();
+    }
+    else
+    {
+        for (auto it = m_objectRoots.begin(); it != m_objectRoots.end(); ++it)
+        {
+            if (*it == handle)
+            {
+                if (!newParent && newIndex == it - m_objectRoots.begin())
+                    return;
+
+                m_objectRoots.erase(it);
+                break;
+            }
+        }
+    }
+
+    if (newParent)
+        newParent->insertChild(newIndex, handle);
+    else
+        m_objectRoots.insert(m_objectRoots.begin() + newIndex, handle);
+
+    Q_EMIT hierarchyChanged(*this);
 }
 
 } // namespace bevel

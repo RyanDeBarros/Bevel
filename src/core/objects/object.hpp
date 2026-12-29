@@ -29,18 +29,26 @@ public:
     QString name() const;
     void overrideName(QString name);
 
+    BEntityHandle<BObject> parent() const;
+    const std::vector<BEntityHandle<BObject>>& children() const;
+    size_t siblingPosition() const;
+
     void addChild(BEntityHandle<BObject> child);
-    std::vector<BEntityHandle<BObject>> children() const;
+    void insertChild(size_t i, BEntityHandle<BObject> child);
+    void clearChildren();
+    void unparent();
 
 protected:
     virtual void paintImpl(BRenderContext& ctx);
     virtual QString nameImpl() const;
 
 private:
+    BEntityHandle<BObject> m_parent;
+    size_t m_siblingPosition = 0;
     std::vector<BEntityHandle<BObject>> m_children;
-    std::vector<BEntityHandle<BModifier>> m_modifiers;
 
     BAffineTransform m_transform;
+    std::vector<BEntityHandle<BModifier>> m_modifiers;
 
     std::optional<QString> m_overriddenName;
 };

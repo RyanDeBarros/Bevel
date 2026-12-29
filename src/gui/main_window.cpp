@@ -139,8 +139,11 @@ void BMainWindow::connectPanels()
     connect(
         m_hierarchyPanel,
         &BHierarchyPanel::objectMoved,
-        m_document.get(),
-        &BDocument::moveHandle);
+        this,
+        [this](BObjectHandle handle, BObjectHandle parentHandle, size_t newIndex) {
+            m_document->moveHandle(handle, parentHandle, newIndex);
+            m_viewportPanel->viewport().update(*m_document);
+        });
 
     connect(
         m_document.get(),

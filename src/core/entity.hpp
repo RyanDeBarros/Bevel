@@ -21,19 +21,16 @@ public:
     {
     }
 
-    BEntity(const BEntity&)
-        : m_handle(newHandle(this))
-    {
-    }
+    BEntity(const BEntity&) = delete;
 
     BEntity(BEntity&& o) noexcept
         : m_handle(o.m_handle)
     {
-        o.m_handle = BTypedHandle::null();
+        o.m_handle = BTypedHandle{};
 
         std::lock_guard lock(s_mutex);
         if (existsUnsafe(m_handle))
-            s_lut[m_handle.index()] = this;
+            s_lut[m_handle.index()] = static_cast<Derived*>(this);
     }
 
     ~BEntity()
@@ -47,10 +44,7 @@ public:
         }
     }
 
-    BEntity& operator=(const BEntity&)
-    {
-        return *this;
-    }
+    BEntity& operator=(const BEntity&) = delete;
 
     BEntity& operator=(BEntity&& o) noexcept
     {
@@ -66,10 +60,10 @@ public:
             }
 
             m_handle = o.m_handle;
-            o.m_handle = BTypedHandle::null();
+            o.m_handle = BTypedHandle{};
 
             if (existsUnsafe(m_handle))
-                s_lut[m_handle.index()] = this;
+                s_lut[m_handle.index()] = static_cast<Derived*>(this);
         }
     }
 

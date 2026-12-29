@@ -13,8 +13,6 @@ public:
     BHandle();
     BHandle(size_t index, size_t generation);
 
-    static BHandle null();
-
     bool operator==(const BHandle&) const = default;
 
     operator bool() const;

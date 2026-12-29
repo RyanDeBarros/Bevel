@@ -19,11 +19,6 @@ BHandle::BHandle(size_t index, size_t generation)
 {
 }
 
-BHandle BHandle::null()
-{
-    return BHandle();
-}
-
 BHandle::operator bool() const
 {
     return valid();
