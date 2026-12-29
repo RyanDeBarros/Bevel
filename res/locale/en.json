@@ -1,7 +1,12 @@
 {
     "MainWindow": {
         "Menu": {
+            "File": "File",
             "Window": "Window"
+        },
+
+        "Action": {
+            "OpenFile": "Open file"
         },
 
         "Hierarchy": "Hierarchy",

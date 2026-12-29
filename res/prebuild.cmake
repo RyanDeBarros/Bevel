@@ -1,12 +1,13 @@
 include(cmake/keygen.cmake)
+include(cmake/unique_keygen.cmake)
 
-set(KEYGEN_SCRIPT "${CMAKE_SOURCE_DIR}/tools/keygen.py")
 set(GENERATED_FOLDER "${CMAKE_CURRENT_BINARY_DIR}/generated")
 
 set(LOCALE_CPP "${GENERATED_FOLDER}/string_decl.cpp")
 set(COLORS_CPP "${GENERATED_FOLDER}/color_decl.cpp")
 set(SHEETS_CPP "${GENERATED_FOLDER}/sheet_decl.cpp")
 set(ICONS_CPP "${GENERATED_FOLDER}/icon_decl.cpp")
+set(GUI_STATE_CPP "${GENERATED_FOLDER}/gui_state_decl.cpp")
 
 keygen(
     INPUT_JSON "${CMAKE_SOURCE_DIR}/res/locale/en.json"
@@ -68,6 +69,16 @@ keygen(
     VALUE_CTOR "bevel::toIcon"
 )
 
+unique_keygen(
+    INPUT_JSON "${CMAKE_SOURCE_DIR}/res/config/gui_state.json"
+    KEYS_H "${GENERATED_FOLDER}/gui_state.hpp"
+    OUTPUT_H "${GENERATED_FOLDER}/gui_state_decl.hpp"
+    OUTPUT_CPP "${GUI_STATE_CPP}"
+    NAMESPACE "gui_state"
+    KEY_TYPE "GuiStateParam"
+    OUTPUT_INCLUDE "#include <generated/gui_state_decl.hpp>"
+)
+
 target_include_directories(bevel
     PRIVATE
         "${CMAKE_CURRENT_BINARY_DIR}"
@@ -80,4 +91,5 @@ target_sources(bevel
         "${COLORS_CPP}"
         "${SHEETS_CPP}"
         "${ICONS_CPP}"
+        "${GUI_STATE_CPP}"
 )

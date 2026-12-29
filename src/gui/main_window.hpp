@@ -32,6 +32,9 @@ private:
     QDockWidget* createPanelDock(const QString& title, QWidget* panel);
     void connectPanels();
 
+    void openFile();
+    void openFileImpl(const QString& file);
+
 private:
     std::vector<QDockWidget*> m_panelDocks;
     BViewportPanel* m_viewportPanel = nullptr;

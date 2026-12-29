@@ -70,8 +70,7 @@ def write_key_declaration(canvas: StringIO, tabs: int, data: dict, in_struct: bo
                 write_key_declaration(canvas, inner_tabs, subdata, True, current_key_path + [key])
 
         else:
-            print(f"Unsupported subdata for key: {key}")
-            sys.exit(1)
+            raise AssertionError(f"Unsupported subdata for key: {key}")
 
 
 def write_keys_header(keys_h: Path, data):

@@ -9,13 +9,17 @@
 
 #include "gui/inspector/inspector_panel.hpp"
 
+#include "util/gui_state.hpp"
+
 #include <QDockWidget>
 #include <QDropEvent>
+#include <QFileDialog>
 #include <QMenuBar>
 #include <QMimeData>
 #include <QScreen>
 #include <QStatusBar>
 
+#include <generated/gui_state.hpp>
 #include <generated/locale/en.hpp>
 #include <generated/sheets.hpp>
 
@@ -63,19 +67,7 @@ void BMainWindow::dropEvent(QDropEvent* event)
         if (!url.isLocalFile())
             continue;
 
-        QString file = url.toLocalFile();
-
-        if (file.endsWith(QStringLiteral(".bmp"), Qt::CaseInsensitive)
-            || file.endsWith(QStringLiteral(".png"), Qt::CaseInsensitive)
-            || file.endsWith(QStringLiteral(".jpg"), Qt::CaseInsensitive)
-            || file.endsWith(QStringLiteral(".jpeg"), Qt::CaseInsensitive))
-        {
-            m_document->fileDropped(BFileKind::RasterImage, file);
-        }
-        else if (file.endsWith(QStringLiteral(".svg"), Qt::CaseInsensitive))
-        {
-            m_document->fileDropped(BFileKind::SvgImage, file);
-        }
+        openFileImpl(url.toLocalFile());
     }
 }
 
@@ -104,6 +96,13 @@ void BMainWindow::createPanels()
 
 void BMainWindow::createMenuBar()
 {
+    auto* file_menu = menuBar()->addMenu(en::load(en::MainWindow::Menu::File));
+    file_menu->addAction(
+        en::load(en::MainWindow::Action::OpenFile),
+        QKeySequence(Qt::CTRL | Qt::Key_O),
+        this,
+        &BMainWindow::openFile);
+
     auto* window_menu = menuBar()->addMenu(en::load(en::MainWindow::Menu::Window));
 
     for (auto* dock : m_panelDocks)
@@ -170,6 +169,38 @@ void BMainWindow::connectPanels()
         qOverload<>(&BViewport::update));
 
     Q_EMIT m_document->hierarchyChanged(*m_document);
+}
+
+void BMainWindow::openFile()
+{
+    BGuiState gs;
+    const auto key = gui_state::load(gui_state::FileIO::LastDirectory);
+
+    QStringList files = QFileDialog::getOpenFileNames(
+        this,
+        en::load(en::MainWindow::Action::OpenFile),
+        gs.value(key, QString()).value<QString>());
+
+    if (!files.empty())
+        gs.setValue(key, QFileInfo(files.last()).absolutePath());
+
+    for (const QString& file : files)
+        openFileImpl(file);
+}
+
+void BMainWindow::openFileImpl(const QString& file)
+{
+    if (file.endsWith(QStringLiteral(".bmp"), Qt::CaseInsensitive)
+        || file.endsWith(QStringLiteral(".png"), Qt::CaseInsensitive)
+        || file.endsWith(QStringLiteral(".jpg"), Qt::CaseInsensitive)
+        || file.endsWith(QStringLiteral(".jpeg"), Qt::CaseInsensitive))
+    {
+        m_document->fileDropped(BFileKind::RasterImage, file);
+    }
+    else if (file.endsWith(QStringLiteral(".svg"), Qt::CaseInsensitive))
+    {
+        m_document->fileDropped(BFileKind::SvgImage, file);
+    }
 }
 
 } // namespace bevel
