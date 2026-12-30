@@ -24,6 +24,9 @@ QIcon objectTypeIcon(BObjectType type)
     case BObjectType::Svg:
         return icons::load(icons::Object::Svg);
 
+    case BObjectType::Rasterizer:
+        return icons::load(icons::Object::Rasterizer);
+
     default:
         throw std::runtime_error("Unrecognized object type");
     }
@@ -42,6 +45,9 @@ QString objectTypeName(BObjectType type)
     case BObjectType::Svg:
         return str::load(str::Object::TypeName::Svg);
 
+    case BObjectType::Rasterizer:
+        return str::load(str::Object::TypeName::Rasterizer);
+
     default:
         throw std::runtime_error("Unrecognized object type");
     }
@@ -59,6 +65,9 @@ QString objectTypeDescription(BObjectType type)
 
     case BObjectType::Svg:
         return str::load(str::Object::TypeDescription::Svg);
+
+    case BObjectType::Rasterizer:
+        return str::load(str::Object::TypeDescription::Rasterizer);
 
     default:
         throw std::runtime_error("Unrecognized object type");

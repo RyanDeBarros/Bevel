@@ -4,6 +4,8 @@
 
 #include "core/document.hpp"
 
+#include "core/objects/object_type.hpp"
+
 #include <QVBoxLayout>
 
 namespace bevel
@@ -102,6 +104,7 @@ void BHierarchyPanel::addObjectToTree(
     auto& object = BObject::ref(handle);
 
     item->setText(0, object.name());
+    item->setIcon(0, objectTypeIcon(object.type()));
     item->setData(0, m_tree->s_objectRole, QVariant::fromValue(handle));
     item->setExpanded(expandedObjects.contains(handle));
     item->setSelected(selectedObjects.contains(handle));

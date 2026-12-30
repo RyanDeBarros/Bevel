@@ -32,6 +32,7 @@ BNewObjectDialog::BNewObjectDialog(QWidget* parent)
     addObjectType(BObjectType::Default);
     addObjectType(BObjectType::Image);
     addObjectType(BObjectType::Svg);
+    addObjectType(BObjectType::Rasterizer);
 
     m_buttonBox = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     layout->addWidget(m_buttonBox);

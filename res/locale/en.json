@@ -30,12 +30,14 @@
         "TypeName": {
             "Default": "Object",
             "Image": "Raster Image",
+            "Rasterizer": "Rasterizer",
             "Svg": "SVG Image"
         },
 
         "TypeDescription": {
             "Default": "Layout object with no media",
             "Image": "Contains raster image media",
+            "Rasterizer": "Aligns and renders children onto a pixel grid",
             "Svg": "Contains svg image media"
         }
     },

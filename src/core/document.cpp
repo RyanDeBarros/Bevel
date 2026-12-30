@@ -2,6 +2,7 @@
 
 #include "core/objects/image_object.hpp"
 #include "core/objects/object_type.hpp"
+#include "core/objects/rasterizer_object.hpp"
 #include "core/objects/svg_object.hpp"
 
 #include "gui/dialogs/new_object_dialog.hpp"
@@ -214,6 +215,9 @@ BObjectHandle BDocument::instantiate(BObjectType type)
 
     case BObjectType::Svg:
         return m_objectPool.add<BSvgObject>().first;
+
+    case BObjectType::Rasterizer:
+        return m_objectPool.add<BRasterizerObject>().first;
 
     default:
         return {};

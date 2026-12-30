@@ -23,6 +23,7 @@
     <qresource prefix="/icons/object">
         <file alias="default">icons/object/default.svg</file>
         <file alias="image">icons/object/image.svg</file>
+        <file alias="rasterizer">icons/object/rasterizer.svg</file>
         <file alias="svg">icons/object/svg.svg</file>
     </qresource>
 </RCC>

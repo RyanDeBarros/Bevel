@@ -15,7 +15,8 @@ enum class BObjectType
     None,
     Default,
     Image,
-    Svg
+    Svg,
+    Rasterizer,
 };
 
 extern QIcon objectTypeIcon(BObjectType type);
