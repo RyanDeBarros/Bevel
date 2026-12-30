@@ -57,9 +57,9 @@ void BDocument::deleteObjectRecursive(BObjectHandle handle)
 
 void BDocument::moveObject(BObjectHandle handle, BObjectHandle parentHandle, size_t newIndex)
 {
-    if (!objectIsAtLocation(handle, newIndex, parentHandle))
+    if (parentHandle != BObject::ref(handle).parent() || newIndex != objectIndexInParent(handle))
     {
-        deleteObjectRaw(handle);
+        detachObjectRaw(handle);
         insertObjectRaw(newIndex, handle, parentHandle);
         Q_EMIT hierarchyChanged(*this);
     }
@@ -135,17 +135,10 @@ void BDocument::removeObjectFromRoots(BObjectHandle handle)
         --m_objectRootsLut[*it];
 }
 
-bool BDocument::objectIsAtLocation(BObjectHandle handle, size_t idx, BObjectHandle parent)
+size_t BDocument::objectIndexInParent(BObjectHandle handle) const
 {
-    BObject& object = BObject::ref(handle);
-    if (parent == object.parent())
-    {
-        auto it = m_objectRootsLut.find(handle);
-        if (idx == (it == m_objectRootsLut.end() ? object.siblingPosition() : it->second))
-            return true;
-    }
-
-    return false;
+    auto it = m_objectRootsLut.find(handle);
+    return it == m_objectRootsLut.end() ? BObject::ref(handle).siblingPosition() : it->second;
 }
 
 void BDocument::addObjectRaw(BObjectHandle handle, BObjectHandle parent)
@@ -164,13 +157,32 @@ void BDocument::insertObjectRaw(size_t idx, BObjectHandle handle, BObjectHandle 
         insertObjectInRoots(idx, handle);
 }
 
-void BDocument::deleteObjectRaw(BObjectHandle handle)
+void BDocument::detachObjectRaw(BObjectHandle handle)
 {
+    size_t idx = objectIndexInParent(handle);
+
     BObject& object = BObject::ref(handle);
+    if (BObject* parent = BObject::ptr(object.parent()))
+    {
+        for (BObjectHandle child : object.children())
+            parent->insertChild(idx++, child);
+    }
+    else
+    {
+        for (BObjectHandle child : object.children())
+            insertObjectInRoots(idx++, child);
+    }
+
     if (BObject::exists(object.parent()))
         object.unparent();
     else
         removeObjectFromRoots(handle);
+}
+
+void BDocument::deleteObjectRaw(BObjectHandle handle)
+{
+    detachObjectRaw(handle);
+    m_objectPool.remove(handle);
 }
 
 void BDocument::deleteObjectRecursiveRaw(BObjectHandle handle)

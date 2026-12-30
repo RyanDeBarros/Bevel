@@ -40,10 +40,12 @@ private:
     void addObjectToRoots(BObjectHandle handle);
     void insertObjectInRoots(size_t idx, BObjectHandle handle);
     void removeObjectFromRoots(BObjectHandle handle);
-    bool objectIsAtLocation(BObjectHandle handle, size_t idx, BObjectHandle parent);
+
+    size_t objectIndexInParent(BObjectHandle handle) const;
 
     void addObjectRaw(BObjectHandle handle, BObjectHandle parent);
     void insertObjectRaw(size_t idx, BObjectHandle handle, BObjectHandle parent);
+    void detachObjectRaw(BObjectHandle handle);
     void deleteObjectRaw(BObjectHandle handle);
     void deleteObjectRecursiveRaw(BObjectHandle handle);
 
