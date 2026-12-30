@@ -1,6 +1,10 @@
 {
     "MainWindow": "main_window",
 
+    "ListWidget": {
+        "ObjectType": "list_widget/object_type"
+    },
+
     "ToolButton": {
         "NoCheckedOverlay": "tool_button/no_checked_overlay"
     }

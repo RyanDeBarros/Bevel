@@ -9,6 +9,7 @@
         <file alias="sheets">sheets/sheets.json</file>
         
         <file alias="main_window">sheets/main_window.qss</file>
+        <file alias="list_widget/object_type">sheets/list_widget/object_type.qss</file>
         <file alias="tool_button/no_checked_overlay">sheets/tool_button/no_checked_overlay.qss</file>
     </qresource>
     <qresource prefix="/icons">

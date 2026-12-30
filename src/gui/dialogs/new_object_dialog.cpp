@@ -3,6 +3,7 @@
 #include "core/objects/object_type.hpp"
 
 #include <generated/strings.hpp>
+#include <generated/sheets.hpp>
 
 #include <QDialogButtonBox>
 #include <QLabel>
@@ -25,7 +26,7 @@ BNewObjectDialog::BNewObjectDialog(QWidget* parent)
 
     m_listWidget = new QListWidget();
     m_listWidget->setSelectionMode(QListWidget::SingleSelection);
-    m_listWidget->setSpacing(4);
+    m_listWidget->setStyleSheet(sheets::load(sheets::ListWidget::ObjectType));
     layout->addWidget(m_listWidget);
 
     addObjectType(BObjectType::Default);
