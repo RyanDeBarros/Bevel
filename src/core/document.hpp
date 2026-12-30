@@ -22,6 +22,7 @@ public:
 
 Q_SIGNALS:
     void hierarchyChanged(const BDocument&);
+    void selectObject(BObjectHandle handle);
 
 public:
     const std::vector<BObjectHandle>& objectRoots() const;

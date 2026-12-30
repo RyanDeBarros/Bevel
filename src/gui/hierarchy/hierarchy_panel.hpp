@@ -35,6 +35,7 @@ Q_SIGNALS:
 public:
     void rebuildTree(const BDocument& document);
     void syncTreeItems();
+    void selectObject(BEntityHandle<BObject> handle);
 
 private:
     void addObjectToTree(
@@ -53,6 +54,7 @@ private:
 
 private:
     BHierarchyTreeWidget* m_tree = nullptr;
+    std::unordered_map<BEntityHandle<BObject>, QTreeWidgetItem*> m_itemLut;
 };
 
 } // namespace bevel

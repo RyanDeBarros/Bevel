@@ -184,6 +184,12 @@ void BMainWindow::connectPanels()
         qOverload<const BDocument&>(&BViewport::update));
 
     connect(
+        m_document.get(),
+        &BDocument::selectObject,
+        m_hierarchyPanel,
+        &BHierarchyPanel::selectObject);
+
+    connect(
         m_inspectorPanel,
         &BInspectorPanel::nameChanged,
         m_hierarchyPanel,

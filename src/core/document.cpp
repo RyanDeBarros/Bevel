@@ -29,7 +29,7 @@ void BDocument::newObject()
     {
         addObjectRaw(handle, {});
         Q_EMIT hierarchyChanged(*this);
-        // TODO set selected in hierarchy/inspector
+        Q_EMIT selectObject(handle);
     }
 }
 
@@ -39,7 +39,7 @@ void BDocument::newObject(BObjectHandle parent)
     {
         addObjectRaw(handle, parent);
         Q_EMIT hierarchyChanged(*this);
-        // TODO set selected in hierarchy/inspector
+        Q_EMIT selectObject(handle);
     }
 }
 
