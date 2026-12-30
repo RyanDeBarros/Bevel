@@ -20,7 +20,7 @@
 #include <QStatusBar>
 
 #include <generated/gui_state.hpp>
-#include <generated/locale/en.hpp>
+#include <generated/strings.hpp>
 #include <generated/sheets.hpp>
 
 namespace bevel
@@ -42,7 +42,7 @@ BMainWindow::BMainWindow(QWidget* parent)
     createMenuBar();
     connectPanels();
 
-    statusBar()->showMessage(en::load(en::MainWindow::Ready));
+    statusBar()->showMessage(str::load(str::MainWindow::Ready));
 
     setStyleSheet(sheets::load(sheets::MainWindow));
 }
@@ -75,17 +75,17 @@ void BMainWindow::createPanels()
 {
     m_viewportPanel = new BViewportPanel();
     auto* viewportDock = createPanelDock(
-        en::load(en::MainWindow::Viewport),
+        str::load(str::MainWindow::Viewport),
         m_viewportPanel);
 
     m_hierarchyPanel = new BHierarchyPanel();
     auto* hierarchyDock = createPanelDock(
-        en::load(en::MainWindow::Hierarchy),
+        str::load(str::MainWindow::Hierarchy),
         m_hierarchyPanel);
 
     m_inspectorPanel = new BInspectorPanel();
     auto* inspectorDock = createPanelDock(
-        en::load(en::MainWindow::Inspector),
+        str::load(str::MainWindow::Inspector),
         m_inspectorPanel);
 
     splitDockWidget(hierarchyDock, viewportDock, Qt::Horizontal);
@@ -96,20 +96,20 @@ void BMainWindow::createPanels()
 
 void BMainWindow::createMenuBar()
 {
-    auto* file_menu = menuBar()->addMenu(en::load(en::MainWindow::Menu::File));
+    auto* file_menu = menuBar()->addMenu(str::load(str::MainWindow::Menu::File));
     file_menu->addAction(
-        en::load(en::Action::OpenFile),
+        str::load(str::Action::OpenFile),
         QKeySequence(Qt::CTRL | Qt::Key_O),
         this,
         &BMainWindow::openFile);
 
-    auto* scene_menu = menuBar()->addMenu(en::load(en::MainWindow::Menu::Scene));
+    auto* scene_menu = menuBar()->addMenu(str::load(str::MainWindow::Menu::Scene));
     scene_menu->addAction(
-        en::load(en::Action::NewObject),
+        str::load(str::Action::NewObject),
         m_document.get(),
         qOverload<>(&BDocument::newObject));
 
-    auto* window_menu = menuBar()->addMenu(en::load(en::MainWindow::Menu::Window));
+    auto* window_menu = menuBar()->addMenu(str::load(str::MainWindow::Menu::Window));
 
     for (auto* dock : m_panelDocks)
         window_menu->addAction(dock->toggleViewAction());
@@ -205,7 +205,7 @@ void BMainWindow::openFile()
 
     QStringList files = QFileDialog::getOpenFileNames(
         this,
-        en::load(en::Action::OpenFile),
+        str::load(str::Action::OpenFile),
         gs.value(key, QString()).value<QString>());
 
     if (!files.empty())

@@ -5,7 +5,7 @@
 
 #include "util/notifier.hpp"
 
-#include <generated/locale/en.hpp>
+#include <generated/strings.hpp>
 
 namespace bevel
 {
@@ -65,8 +65,8 @@ void BDocument::fileDropped(const BFileKind kind, const QString& file)
         {
             postNotification(
                 BLogLevel::Error,
-                en::load(en::Document::CannotLoadFile),
-                en::load(en::Document::ErrorOccurredLoadingRasterImage).arg(file));
+                str::load(str::Document::CannotLoadFile),
+                str::load(str::Document::ErrorOccurredLoadingRasterImage).arg(file));
             return;
         }
 
@@ -81,8 +81,8 @@ void BDocument::fileDropped(const BFileKind kind, const QString& file)
         {
             postNotification(
                 BLogLevel::Error,
-                en::load(en::Document::CannotLoadFile),
-                en::load(en::Document::ErrorOccurredLoadingSvgImage).arg(file));
+                str::load(str::Document::CannotLoadFile),
+                str::load(str::Document::ErrorOccurredLoadingSvgImage).arg(file));
             return;
         }
 

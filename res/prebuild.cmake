@@ -11,11 +11,11 @@ set(GUI_STATE_CPP "${GENERATED_FOLDER}/gui_state_decl.cpp")
 
 keygen(
     INPUT_JSON "${CMAKE_SOURCE_DIR}/res/locale/en.json"
-    KEYS_H "${GENERATED_FOLDER}/locale/en.hpp"
+    KEYS_H "${GENERATED_FOLDER}/strings.hpp"
     OUTPUT_H "${GENERATED_FOLDER}/string_decl.hpp"
     OUTPUT_CPP "${LOCALE_CPP}"
     QRC_PATH ":/locale/en"
-    NAMESPACE "en"
+    NAMESPACE "str"
     KEY_TYPE "String"
     VALUE_TYPE "QString"
     VALUE_DECLARATION "class QString;"
@@ -26,7 +26,7 @@ keygen(
 
 keygen(
     INPUT_JSON "${CMAKE_SOURCE_DIR}/res/styles/dark.json"
-    KEYS_H "${GENERATED_FOLDER}/styles/dark.hpp"
+    KEYS_H "${GENERATED_FOLDER}/colors.hpp"
     OUTPUT_H "${GENERATED_FOLDER}/color_decl.hpp"
     OUTPUT_CPP "${COLORS_CPP}"
     QRC_PATH ":/styles/dark"

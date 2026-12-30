@@ -5,7 +5,7 @@
 #include "core/objects/object.hpp"
 
 #include <generated/icons.hpp>
-#include <generated/locale/en.hpp>
+#include <generated/strings.hpp>
 #include <generated/sheets.hpp>
 
 #include <QHBoxLayout>
@@ -36,7 +36,7 @@ BInspectorPanel::BInspectorPanel(QWidget* parent)
     lockObjectToggled(false);
     m_lockButton->setStyleSheet(sheets::load(sheets::ToolButton::NoCheckedOverlay));
     connect(m_lockButton, &QToolButton::toggled, this, &BInspectorPanel::lockObjectToggled);
-    m_lockButton->setToolTip(en::load(en::Inspector::LockObject));
+    m_lockButton->setToolTip(str::load(str::Inspector::LockObject));
     controlsLayout->addWidget(m_lockButton);
 
     layout->addLayout(controlsLayout);
@@ -49,7 +49,7 @@ BInspectorPanel::BInspectorPanel(QWidget* parent)
     connect(m_objectInfoTab, &BObjectInfoTab::nameChanged, this, &BInspectorPanel::nameChanged);
     connect(m_objectInfoTab, &BObjectInfoTab::transformChanged, this, &BInspectorPanel::transformChanged);
     int objectInfoIndex = m_tabWidget->addTab(m_objectInfoTab, icons::load(icons::PropertiesRotated), {});
-    m_tabWidget->setTabToolTip(objectInfoIndex, en::load(en::Inspector::ObjectInfoTab));
+    m_tabWidget->setTabToolTip(objectInfoIndex, str::load(str::Inspector::ObjectInfoTab));
 }
 
 void BInspectorPanel::selectObject(BEntityHandle<BObject> handle)

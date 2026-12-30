@@ -2,7 +2,7 @@
 
 #include "core/media/svg_media.hpp"
 
-#include <generated/locale/en.hpp>
+#include <generated/strings.hpp>
 
 #include <QFileInfo>
 
@@ -11,7 +11,7 @@ namespace bevel
 
 QString BSvgObject::typeName() const
 {
-    return en::load(en::Object::TypeName::Svg);
+    return str::load(str::Object::TypeName::Svg);
 }
 
 bool BSvgObject::load(QString svgFile)

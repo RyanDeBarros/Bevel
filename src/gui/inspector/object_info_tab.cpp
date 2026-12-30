@@ -4,7 +4,7 @@
 
 #include "core/objects/object.hpp"
 
-#include <generated/locale/en.hpp>
+#include <generated/strings.hpp>
 
 #include <QDoubleSpinBox>
 #include <QFormLayout>
@@ -37,16 +37,16 @@ void BObjectInfoTab::selectObject(BEntityHandle<BObject> handle)
 
     auto* form = new QFormLayout(m_container);
 
-    form->addRow(new QLabel(QStringLiteral("<b>%1</b>").arg(en::load(en::Inspector::ObjectInfo::Header::General))));
+    form->addRow(new QLabel(QStringLiteral("<b>%1</b>").arg(str::load(str::Inspector::ObjectInfo::Header::General))));
 
     m_nameEdit = new QLineEdit();
     m_nameEdit->setText(object->name());
     connect(m_nameEdit, &QLineEdit::textChanged, this, &BObjectInfoTab::myNameChanged);
-    form->addRow(en::load(en::Inspector::ObjectInfo::Name), m_nameEdit);
+    form->addRow(str::load(str::Inspector::ObjectInfo::Name), m_nameEdit);
 
     addSeparator(*form);
 
-    form->addRow(new QLabel(QStringLiteral("<b>%1</b>").arg(en::load(en::Inspector::ObjectInfo::Header::Transform))));
+    form->addRow(new QLabel(QStringLiteral("<b>%1</b>").arg(str::load(str::Inspector::ObjectInfo::Header::Transform))));
 
     auto* positionLayout = new QHBoxLayout();
 
@@ -66,7 +66,7 @@ void BObjectInfoTab::selectObject(BEntityHandle<BObject> handle)
     connect(m_translationY, &QDoubleSpinBox::valueChanged, this, &BObjectInfoTab::myTransformChanged);
     positionLayout->addWidget(m_translationY);
 
-    form->addRow(en::load(en::Inspector::ObjectInfo::Translation), positionLayout);
+    form->addRow(str::load(str::Inspector::ObjectInfo::Translation), positionLayout);
 
     m_rotation = new QDoubleSpinBox();
     m_rotation->setRange(-1'000'000., 1'000'000.);
@@ -74,7 +74,7 @@ void BObjectInfoTab::selectObject(BEntityHandle<BObject> handle)
     m_rotation->setSingleStep(90.);
     m_rotation->setValue(qRadiansToDegrees(object->transform().rotation));
     connect(m_rotation, &QDoubleSpinBox::valueChanged, this, &BObjectInfoTab::myTransformChanged);
-    form->addRow(en::load(en::Inspector::ObjectInfo::Rotation), m_rotation);
+    form->addRow(str::load(str::Inspector::ObjectInfo::Rotation), m_rotation);
 
     auto* scaleLayout = new QHBoxLayout();
 
@@ -94,7 +94,7 @@ void BObjectInfoTab::selectObject(BEntityHandle<BObject> handle)
     connect(m_scaleY, &QDoubleSpinBox::valueChanged, this, &BObjectInfoTab::myTransformChanged);
     scaleLayout->addWidget(m_scaleY);
 
-    form->addRow(en::load(en::Inspector::ObjectInfo::Scale), scaleLayout);
+    form->addRow(str::load(str::Inspector::ObjectInfo::Scale), scaleLayout);
 }
 
 void BObjectInfoTab::myNameChanged(const QString& name) const

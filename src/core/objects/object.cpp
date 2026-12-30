@@ -2,7 +2,7 @@
 
 #include "core/render_context.hpp"
 
-#include <generated/locale/en.hpp>
+#include <generated/strings.hpp>
 
 namespace bevel
 {
@@ -41,7 +41,7 @@ void BObject::overrideName(QString name)
 
 QString BObject::typeName() const
 {
-    return en::load(en::Object::TypeName::Object);
+    return str::load(str::Object::TypeName::Object);
 }
 
 BEntityHandle<BObject> BObject::parent() const
@@ -125,7 +125,7 @@ void BObject::paintImpl(BRenderContext&)
 
 QString BObject::nameImpl() const
 {
-    return en::load(en::Object::DefaultObjectName).arg(QString::number(handle()));
+    return str::load(str::Object::DefaultObjectName).arg(QString::number(handle()));
 }
 
 } // namespace bevel

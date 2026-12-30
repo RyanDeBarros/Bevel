@@ -2,7 +2,7 @@
 
 #include "core/objects/object.hpp"
 
-#include <generated/locale/en.hpp>
+#include <generated/strings.hpp>
 
 #include <QDropEvent>
 #include <QMenu>
@@ -78,7 +78,7 @@ void BHierarchyTreeWidget::showTreeContextMenu(QPoint pos)
 {
     QMenu menu(this);
 
-    QAction* newObjectAction = menu.addAction(en::load(en::Action::NewObject));
+    QAction* newObjectAction = menu.addAction(str::load(str::Action::NewObject));
 
     QAction* selectedAction = menu.exec(pos);
 
@@ -92,11 +92,10 @@ void BHierarchyTreeWidget::showItemContextMenu(QPoint pos, QTreeWidgetItem& item
 {
     QMenu menu(this);
 
-    // TODO namespace should be 'str', not 'en', and include <generated/strings.hpp>
-    QAction* newObjectAction = menu.addAction(en::load(en::Action::NewObject));
+    QAction* newObjectAction = menu.addAction(str::load(str::Action::NewObject));
     menu.addSeparator();
-    QAction* deleteObjectAction = menu.addAction(en::load(en::Action::DeleteObject));
-    QAction* deleteObjectRecursiveAction = menu.addAction(en::load(en::Action::DeleteObjectRecursive));
+    QAction* deleteObjectAction = menu.addAction(str::load(str::Action::DeleteObject));
+    QAction* deleteObjectRecursiveAction = menu.addAction(str::load(str::Action::DeleteObjectRecursive));
 
     QAction* selectedAction = menu.exec(pos);
 

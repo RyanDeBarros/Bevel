@@ -2,7 +2,7 @@
 
 #include "core/media/image_media.hpp"
 
-#include <generated/locale/en.hpp>
+#include <generated/strings.hpp>
 
 #include <QFileInfo>
 
@@ -11,7 +11,7 @@ namespace bevel
 
 QString BImageObject::typeName() const
 {
-    return en::load(en::Object::TypeName::Image);
+    return str::load(str::Object::TypeName::Image);
 }
 
 bool BImageObject::load(const QString& imageFile)
