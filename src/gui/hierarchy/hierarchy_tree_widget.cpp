@@ -9,6 +9,8 @@ BHierarchyTreeWidget::BHierarchyTreeWidget(QWidget* parent)
     : QTreeWidget(parent)
 {
     setExpandsOnDoubleClick(false);
+    setHeaderHidden(true);
+
     setDragEnabled(true);
     setAcceptDrops(true);
     setDropIndicatorShown(true);

@@ -4,6 +4,7 @@
 
 #include <QWidget>
 
+class QLabel;
 class QTabWidget;
 class QToolButton;
 
@@ -34,7 +35,9 @@ private:
 private:
     BEntityHandle<BObject> m_handle;
     
+    QLabel* m_typeLabel = nullptr;
     QToolButton* m_lockButton = nullptr;
+
     QTabWidget* m_tabWidget = nullptr;
     BObjectInfoTab* m_objectInfoTab = nullptr;
 };

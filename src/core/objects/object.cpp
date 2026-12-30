@@ -39,6 +39,11 @@ void BObject::overrideName(QString name)
     m_overriddenName = std::move(name);
 }
 
+QString BObject::typeName() const
+{
+    return en::load(en::Object::TypeName::Object);
+}
+
 BEntityHandle<BObject> BObject::parent() const
 {
     return m_parent;

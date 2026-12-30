@@ -31,15 +31,16 @@ void BObjectInfoTab::selectObject(BEntityHandle<BObject> handle)
     delete m_container;
     m_container = new QWidget();
 
+    layout()->addWidget(m_container);
+    if (!object)
+        return;
+
     auto* form = new QFormLayout(m_container);
 
     form->addRow(new QLabel(QStringLiteral("<b>%1</b>").arg(en::load(en::Inspector::ObjectInfo::Header::General))));
 
     m_nameEdit = new QLineEdit();
-    if (object)
-        m_nameEdit->setText(object->name());
-    else
-        m_nameEdit->setDisabled(true);
+    m_nameEdit->setText(object->name());
     connect(m_nameEdit, &QLineEdit::textChanged, this, &BObjectInfoTab::myNameChanged);
     form->addRow(en::load(en::Inspector::ObjectInfo::Name), m_nameEdit);
 
@@ -53,10 +54,7 @@ void BObjectInfoTab::selectObject(BEntityHandle<BObject> handle)
     m_translationX->setRange(-1'000'000., 1'000'000.);
     m_translationX->setDecimals(2);
     m_translationX->setSingleStep(0.1);
-    if (object)
-        m_translationX->setValue(object->transform().translation.x());
-    else
-        m_translationX->setDisabled(true);
+    m_translationX->setValue(object->transform().translation.x());
     connect(m_translationX, &QDoubleSpinBox::valueChanged, this, &BObjectInfoTab::myTransformChanged);
     positionLayout->addWidget(m_translationX);
 
@@ -64,10 +62,7 @@ void BObjectInfoTab::selectObject(BEntityHandle<BObject> handle)
     m_translationY->setRange(-1'000'000., 1'000'000.);
     m_translationY->setDecimals(2);
     m_translationY->setSingleStep(0.1);
-    if (object)
-        m_translationY->setValue(object->transform().translation.y());
-    else
-        m_translationY->setDisabled(true);
+    m_translationY->setValue(object->transform().translation.y());
     connect(m_translationY, &QDoubleSpinBox::valueChanged, this, &BObjectInfoTab::myTransformChanged);
     positionLayout->addWidget(m_translationY);
 
@@ -77,10 +72,7 @@ void BObjectInfoTab::selectObject(BEntityHandle<BObject> handle)
     m_rotation->setRange(-1'000'000., 1'000'000.);
     m_rotation->setDecimals(2);
     m_rotation->setSingleStep(90.);
-    if (object)
-        m_rotation->setValue(qRadiansToDegrees(object->transform().rotation));
-    else
-        m_rotation->setDisabled(true);
+    m_rotation->setValue(qRadiansToDegrees(object->transform().rotation));
     connect(m_rotation, &QDoubleSpinBox::valueChanged, this, &BObjectInfoTab::myTransformChanged);
     form->addRow(en::load(en::Inspector::ObjectInfo::Rotation), m_rotation);
 
@@ -90,10 +82,7 @@ void BObjectInfoTab::selectObject(BEntityHandle<BObject> handle)
     m_scaleX->setRange(-1'000'000., 1'000'000.);
     m_scaleX->setDecimals(2);
     m_scaleX->setSingleStep(0.1);
-    if (object)
-        m_scaleX->setValue(object->transform().scale.x());
-    else
-        m_scaleX->setDisabled(true);
+    m_scaleX->setValue(object->transform().scale.x());
     connect(m_scaleX, &QDoubleSpinBox::valueChanged, this, &BObjectInfoTab::myTransformChanged);
     scaleLayout->addWidget(m_scaleX);
 
@@ -101,16 +90,11 @@ void BObjectInfoTab::selectObject(BEntityHandle<BObject> handle)
     m_scaleY->setRange(-1'000'000., 1'000'000.);
     m_scaleY->setDecimals(2);
     m_scaleY->setSingleStep(0.1);
-    if (object)
-        m_scaleY->setValue(object->transform().scale.y());
-    else
-        m_scaleY->setDisabled(true);
+    m_scaleY->setValue(object->transform().scale.y());
     connect(m_scaleY, &QDoubleSpinBox::valueChanged, this, &BObjectInfoTab::myTransformChanged);
     scaleLayout->addWidget(m_scaleY);
 
     form->addRow(en::load(en::Inspector::ObjectInfo::Scale), scaleLayout);
-
-    layout()->addWidget(m_container);
 }
 
 void BObjectInfoTab::myNameChanged(const QString& name) const

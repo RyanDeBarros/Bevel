@@ -17,6 +17,8 @@ class BSvgObject
 public:
     using BObject::BObject;
 
+    QString typeName() const override;
+
     bool load(QString svgFile);
 
 protected:

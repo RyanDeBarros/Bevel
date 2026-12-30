@@ -15,6 +15,8 @@ class BImageObject
 public:
     using BObject::BObject;
 
+    QString typeName() const override;
+
     bool load(const QString& imageFile);
 
 protected:

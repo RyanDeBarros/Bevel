@@ -23,7 +23,13 @@
     },
 
     "Object": {
-        "DefaultObjectName": "Object #%1"
+        "DefaultObjectName": "Object #%1",
+
+        "TypeName": {
+            "Object": "Object",
+            "Image": "Raster Image",
+            "Svg": "Vector Image"
+        }
     },
 
     "Inspector": {

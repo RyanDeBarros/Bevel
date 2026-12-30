@@ -28,6 +28,7 @@ public:
 
     QString name() const;
     void overrideName(QString name);
+    virtual QString typeName() const;
 
     BEntityHandle<BObject> parent() const;
     const std::vector<BEntityHandle<BObject>>& children() const;

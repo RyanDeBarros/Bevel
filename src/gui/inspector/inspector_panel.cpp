@@ -9,6 +9,7 @@
 #include <generated/sheets.hpp>
 
 #include <QHBoxLayout>
+#include <QLabel>
 #include <QTabWidget>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -22,6 +23,11 @@ BInspectorPanel::BInspectorPanel(QWidget* parent)
     auto* layout = new QVBoxLayout(this);
 
     auto* controlsLayout = new QHBoxLayout();
+
+    m_typeLabel = new QLabel();
+    m_typeLabel->hide();
+    controlsLayout->addWidget(m_typeLabel);
+    
     controlsLayout->addStretch();
 
     m_lockButton = new QToolButton();
@@ -53,6 +59,14 @@ void BInspectorPanel::selectObject(BEntityHandle<BObject> handle)
 
     m_handle = handle;
     m_tabWidget->setDisabled(!BObject::exists(handle));
+
+    if (BObject* object = BObject::ptr(handle))
+    {
+        m_typeLabel->setText(QStringLiteral("<b>%1</b>").arg(object->typeName()));
+        m_typeLabel->show();
+    }
+    else
+        m_typeLabel->hide();
 
     m_objectInfoTab->selectObject(handle);
 }
