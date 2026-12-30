@@ -35,6 +35,7 @@ private:
 private:
     BEntityHandle<BObject> m_handle;
     
+    QToolButton* m_typeIcon = nullptr;
     QLabel* m_typeLabel = nullptr;
     QToolButton* m_lockButton = nullptr;
 

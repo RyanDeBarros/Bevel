@@ -25,6 +25,12 @@ BInspectorPanel::BInspectorPanel(QWidget* parent)
 
     auto* controlsLayout = new QHBoxLayout();
 
+    m_typeIcon = new QToolButton();
+    m_typeIcon->hide();
+    m_typeIcon->setAutoRaise(true);
+    m_typeIcon->setEnabled(false);
+    controlsLayout->addWidget(m_typeIcon);
+
     m_typeLabel = new QLabel();
     m_typeLabel->hide();
     QFont font = m_typeLabel->font();
@@ -66,12 +72,16 @@ void BInspectorPanel::selectObject(BEntityHandle<BObject> handle)
 
     if (BObject* object = BObject::ptr(handle))
     {
+        m_typeIcon->setIcon(objectTypeIcon(object->type()));
+        m_typeIcon->show();
         m_typeLabel->setText(objectTypeName(object->type()));
-        // TODO set icon
         m_typeLabel->show();
     }
     else
+    {
+        m_typeIcon->hide();
         m_typeLabel->hide();
+    }
 
     m_objectInfoTab->selectObject(handle);
 }
