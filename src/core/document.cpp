@@ -22,22 +22,36 @@ const std::vector<BObjectHandle>& BDocument::objectRoots() const
 
 void BDocument::newObject()
 {
-    // TODO dialog to select which kind of object to create, add it to roots, then emit hierarchyChanged
+    addObjectRaw(newObjectDialogResult(), {});
+    Q_EMIT hierarchyChanged(*this);
 }
 
 void BDocument::newObject(BObjectHandle parent)
 {
-    // TODO dialog to select which kind of object to create, add it to parent, then emit hierarchyChanged
+    addObjectRaw(newObjectDialogResult(), parent);
+    Q_EMIT hierarchyChanged(*this);
 }
 
-void BDocument::deleteObject(BEntityHandle<BObject> handle)
+void BDocument::deleteObject(BObjectHandle handle)
 {
-    // TODO
+    deleteObjectRaw(handle);
+    Q_EMIT hierarchyChanged(*this);
 }
 
-void BDocument::deleteObjectRecursive(BEntityHandle<BObject> handle)
+void BDocument::deleteObjectRecursive(BObjectHandle handle)
 {
-    // TODO
+    deleteObjectRecursiveRaw(handle);
+    Q_EMIT hierarchyChanged(*this);
+}
+
+void BDocument::moveObject(BObjectHandle handle, BObjectHandle parentHandle, size_t newIndex)
+{
+    if (!objectIsAtLocation(handle, newIndex, parentHandle))
+    {
+        deleteObjectRaw(handle);
+        insertObjectRaw(newIndex, handle, parentHandle);
+        Q_EMIT hierarchyChanged(*this);
+    }
 }
 
 void BDocument::fileDropped(const BFileKind kind, const QString& file)
@@ -45,7 +59,7 @@ void BDocument::fileDropped(const BFileKind kind, const QString& file)
     switch (kind)
     {
     case BFileKind::RasterImage:
-    {   
+    {
         auto [handle, object] = m_objectPool.add<BImageObject>();
         if (!object->load(file))
         {
@@ -56,7 +70,7 @@ void BDocument::fileDropped(const BFileKind kind, const QString& file)
             return;
         }
 
-        m_objectRoots.push_back(handle);
+        addObjectToRoots(handle);
         Q_EMIT hierarchyChanged(*this);
         break;
     }
@@ -72,7 +86,7 @@ void BDocument::fileDropped(const BFileKind kind, const QString& file)
             return;
         }
 
-        m_objectRoots.push_back(handle);
+        addObjectToRoots(handle);
         Q_EMIT hierarchyChanged(*this);
         break;
     }
@@ -85,37 +99,83 @@ void BDocument::paint(BRenderContext& ctx) const
         BObject::ref(root).paint(ctx);
 }
 
-void BDocument::moveHandle(BObjectHandle handle, BObjectHandle parentHandle, size_t newIndex)
+void BDocument::addObjectToRoots(BObjectHandle handle)
+{
+    m_objectRootsLut[handle] = m_objectRoots.size();
+    m_objectRoots.push_back(handle);
+}
+
+void BDocument::insertObjectInRoots(size_t idx, BObjectHandle handle)
+{
+    for (auto it = m_objectRoots.begin() + idx; it != m_objectRoots.end(); ++it)
+        ++m_objectRootsLut[*it];
+
+    m_objectRootsLut[handle] = idx;
+    m_objectRoots.insert(m_objectRoots.begin() + idx, handle);
+}
+
+void BDocument::removeObjectFromRoots(BObjectHandle handle)
+{
+    const size_t idx = m_objectRootsLut[handle];
+    m_objectRoots.erase(m_objectRoots.begin() + idx);
+    m_objectRootsLut.erase(handle);
+
+    for (auto it = m_objectRoots.begin() + idx; it != m_objectRoots.end(); ++it)
+        --m_objectRootsLut[*it];
+}
+
+bool BDocument::objectIsAtLocation(BObjectHandle handle, size_t idx, BObjectHandle parent)
 {
     BObject& object = BObject::ref(handle);
-    BObject* newParent = BObject::ptr(parentHandle);
-
-    if (BObject* oldParent = BObject::ptr(object.parent()))
+    if (parent == object.parent())
     {
-        if (newParent == oldParent && newIndex == object.siblingPosition())
-            return;
+        auto it = m_objectRootsLut.find(handle);
+        if (idx == (it == m_objectRootsLut.end() ? object.siblingPosition() : it->second))
+            return true;
+    }
 
+    return false;
+}
+
+void BDocument::addObjectRaw(BObjectHandle handle, BObjectHandle parent)
+{
+    if (BObject* newParent = BObject::ptr(parent))
+        newParent->addChild(handle);
+    else
+        addObjectToRoots(handle);
+}
+
+void BDocument::insertObjectRaw(size_t idx, BObjectHandle handle, BObjectHandle parent)
+{
+    if (BObject* newParent = BObject::ptr(parent))
+        newParent->insertChild(idx, handle);
+    else
+        insertObjectInRoots(idx, handle);
+}
+
+void BDocument::deleteObjectRaw(BObjectHandle handle)
+{
+    BObject& object = BObject::ref(handle);
+    if (BObject::exists(object.parent()))
         object.unparent();
-    }
     else
-    {
-        for (auto it = m_objectRoots.begin(); it != m_objectRoots.end(); ++it)
-        {
-            if (*it == handle)
-            {
-                if (!newParent && newIndex == it - m_objectRoots.begin())
-                    return;
+        removeObjectFromRoots(handle);
+}
 
-                m_objectRoots.erase(it);
-                break;
-            }
-        }
-    }
+void BDocument::deleteObjectRecursiveRaw(BObjectHandle handle)
+{
+    BObject& object = BObject::ref(handle);
+    std::vector<BObjectHandle> children = object.children();
+    for (BObjectHandle child : children)
+        deleteObjectRecursiveRaw(child);
 
-    if (newParent)
-        newParent->insertChild(newIndex, handle);
-    else
-        m_objectRoots.insert(m_objectRoots.begin() + newIndex, handle);
+    deleteObjectRaw(handle);
+}
+
+BObjectHandle BDocument::newObjectDialogResult()
+{
+    // TODO
+    return {};
 }
 
 } // namespace bevel

@@ -232,7 +232,11 @@ void BMainWindow::openFileImpl(const QString& file)
 
 void BMainWindow::objectMoved(BObjectHandle handle, BObjectHandle parentHandle, size_t newIndex)
 {
-    m_document->moveHandle(handle, parentHandle, newIndex);
+    {
+        QSignalBlocker block(m_document.get());
+        m_document->moveObject(handle, parentHandle, newIndex);
+    }
+
     m_viewportPanel->viewport().update(*m_document);
 }
 

@@ -28,17 +28,30 @@ public:
 
     void newObject();
     void newObject(BObjectHandle parent);
-    void deleteObject(BEntityHandle<BObject> handle);
-    void deleteObjectRecursive(BEntityHandle<BObject> handle);
+    void deleteObject(BObjectHandle handle);
+    void deleteObjectRecursive(BObjectHandle handle);
+    void moveObject(BObjectHandle handle, BObjectHandle parentHandle, size_t newIndex);
 
     void fileDropped(const BFileKind kind, const QString& file);
     void paint(BRenderContext& ctx) const;
 
-    void moveHandle(BObjectHandle handle, BObjectHandle parentHandle, size_t newIndex);
+private:
+    void addObjectToRoots(BObjectHandle handle);
+    void insertObjectInRoots(size_t idx, BObjectHandle handle);
+    void removeObjectFromRoots(BObjectHandle handle);
+    bool objectIsAtLocation(BObjectHandle handle, size_t idx, BObjectHandle parent);
+
+    void addObjectRaw(BObjectHandle handle, BObjectHandle parent);
+    void insertObjectRaw(size_t idx, BObjectHandle handle, BObjectHandle parent);
+    void deleteObjectRaw(BObjectHandle handle);
+    void deleteObjectRecursiveRaw(BObjectHandle handle);
+
+    BObjectHandle newObjectDialogResult();
 
 private:
     BEntityPool<BObject> m_objectPool;
     std::vector<BObjectHandle> m_objectRoots;
+    std::unordered_map<BObjectHandle, size_t> m_objectRootsLut;
 };
 
 } // namespace bevel
