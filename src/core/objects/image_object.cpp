@@ -1,17 +1,17 @@
 #include "core/objects/image_object.hpp"
 
-#include "core/media/image_media.hpp"
+#include "core/objects/object_type.hpp"
 
-#include <generated/strings.hpp>
+#include "core/media/image_media.hpp"
 
 #include <QFileInfo>
 
 namespace bevel
 {
 
-QString BImageObject::typeName() const
+BObjectType BImageObject::type() const
 {
-    return str::load(str::Object::TypeName::Image);
+    return BObjectType::Image;
 }
 
 bool BImageObject::load(const QString& imageFile)
@@ -26,7 +26,8 @@ void BImageObject::paintImpl(BRenderContext& ctx)
 
 QString BImageObject::nameImpl() const
 {
-    return QFileInfo(m_media.filename()).fileName();
+    QString filename = QFileInfo(m_media.filename()).fileName();
+    return filename.isEmpty() ? objectTypeName(type()) : filename;
 }
 
 } // namespace bevel

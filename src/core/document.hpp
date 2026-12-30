@@ -47,6 +47,7 @@ private:
     void deleteObjectRecursiveRaw(BObjectHandle handle);
 
     BObjectHandle newObjectDialogResult();
+    BObjectHandle instantiate(BObjectType type);
 
 private:
     BEntityPool<BObject> m_objectPool;

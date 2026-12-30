@@ -27,12 +27,16 @@
     },
 
     "Object": {
-        "DefaultObjectName": "Object #%1",
-
         "TypeName": {
-            "Object": "Object",
+            "Default": "Object",
             "Image": "Raster Image",
-            "Svg": "Vector Image"
+            "Svg": "SVG Image"
+        },
+
+        "TypeDescription": {
+            "Default": "Layout object with no media",
+            "Image": "Contains raster image media",
+            "Svg": "Contains svg image media"
         }
     },
 
@@ -52,5 +56,11 @@
             "Rotation": "Rotation",
             "Scale": "Scale"
         }
-    }
+    },
+
+    "Dialogs": {
+        "NewObject": "New object"
+    },
+
+    "Bevel": "Bevel"
 }

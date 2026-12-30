@@ -1,17 +1,17 @@
 #include "core/objects/svg_object.hpp"
 
-#include "core/media/svg_media.hpp"
+#include "core/objects/object_type.hpp"
 
-#include <generated/strings.hpp>
+#include "core/media/svg_media.hpp"
 
 #include <QFileInfo>
 
 namespace bevel
 {
 
-QString BSvgObject::typeName() const
+BObjectType BSvgObject::type() const
 {
-    return str::load(str::Object::TypeName::Svg);
+    return BObjectType::Svg;
 }
 
 bool BSvgObject::load(QString svgFile)
@@ -26,7 +26,8 @@ void BSvgObject::paintImpl(BRenderContext& ctx)
 
 QString BSvgObject::nameImpl() const
 {
-    return QFileInfo(m_media.filename()).fileName();
+    QString filename = QFileInfo(m_media.filename()).fileName();
+    return filename.isEmpty() ? objectTypeName(type()) : filename;
 }
 
 } // namespace bevel

@@ -2,5 +2,11 @@
     "Lock": ":/icons/lock",
     "LockOpen": ":/icons/lock_open",
     "Properties": ":/icons/properties",
-    "PropertiesRotated": ":/icons/properties_rotated"
+    "PropertiesRotated": ":/icons/properties_rotated",
+
+    "Object": {
+        "Default": ":/icons/object/default",
+        "Image": ":/icons/object/image",
+        "Svg": ":/icons/object/svg"
+    }
 }

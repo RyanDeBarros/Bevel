@@ -5,6 +5,7 @@ target_sources(bevel
         translate.cpp
 )
 
+add_subdirectory(dialogs)
 add_subdirectory(hierarchy)
 add_subdirectory(inspector)
 add_subdirectory(viewport)

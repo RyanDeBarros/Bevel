@@ -3,6 +3,7 @@
 #include "gui/inspector/object_info_tab.hpp"
 
 #include "core/objects/object.hpp"
+#include "core/objects/object_type.hpp"
 
 #include <generated/icons.hpp>
 #include <generated/strings.hpp>
@@ -26,6 +27,9 @@ BInspectorPanel::BInspectorPanel(QWidget* parent)
 
     m_typeLabel = new QLabel();
     m_typeLabel->hide();
+    QFont font = m_typeLabel->font();
+    font.setBold(true);
+    m_typeLabel->setFont(font);
     controlsLayout->addWidget(m_typeLabel);
     
     controlsLayout->addStretch();
@@ -62,7 +66,8 @@ void BInspectorPanel::selectObject(BEntityHandle<BObject> handle)
 
     if (BObject* object = BObject::ptr(handle))
     {
-        m_typeLabel->setText(QStringLiteral("<b>%1</b>").arg(object->typeName()));
+        m_typeLabel->setText(objectTypeName(object->type()));
+        // TODO set icon
         m_typeLabel->show();
     }
     else

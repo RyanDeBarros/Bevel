@@ -31,7 +31,7 @@ BMainWindow::BMainWindow(QWidget* parent)
 {
     m_document = std::make_unique<BDocument>();
 
-    setWindowTitle("Bevel");
+    setWindowTitle(str::load(str::Bevel));
     resize(1920, 1080);
     move(screen()->geometry().center() - frameGeometry().center());
 

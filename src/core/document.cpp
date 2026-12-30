@@ -1,7 +1,10 @@
 #include "core/document.hpp"
 
 #include "core/objects/image_object.hpp"
+#include "core/objects/object_type.hpp"
 #include "core/objects/svg_object.hpp"
+
+#include "gui/dialogs/new_object_dialog.hpp"
 
 #include "util/notifier.hpp"
 
@@ -22,14 +25,22 @@ const std::vector<BObjectHandle>& BDocument::objectRoots() const
 
 void BDocument::newObject()
 {
-    addObjectRaw(newObjectDialogResult(), {});
-    Q_EMIT hierarchyChanged(*this);
+    if (BObjectHandle handle = newObjectDialogResult())
+    {
+        addObjectRaw(handle, {});
+        Q_EMIT hierarchyChanged(*this);
+        // TODO set selected in hierarchy/inspector
+    }
 }
 
 void BDocument::newObject(BObjectHandle parent)
 {
-    addObjectRaw(newObjectDialogResult(), parent);
-    Q_EMIT hierarchyChanged(*this);
+    if (BObjectHandle handle = newObjectDialogResult())
+    {
+        addObjectRaw(handle, parent);
+        Q_EMIT hierarchyChanged(*this);
+        // TODO set selected in hierarchy/inspector
+    }
 }
 
 void BDocument::deleteObject(BObjectHandle handle)
@@ -174,8 +185,27 @@ void BDocument::deleteObjectRecursiveRaw(BObjectHandle handle)
 
 BObjectHandle BDocument::newObjectDialogResult()
 {
-    // TODO
-    return {};
+    BNewObjectDialog dialog;
+    dialog.exec();
+    return instantiate(dialog.selectedType());
+}
+
+BObjectHandle BDocument::instantiate(BObjectType type)
+{
+    switch (type)
+    {
+    case BObjectType::Default:
+        return m_objectPool.add<BObject>().first;
+
+    case BObjectType::Image:
+        return m_objectPool.add<BImageObject>().first;
+
+    case BObjectType::Svg:
+        return m_objectPool.add<BSvgObject>().first;
+
+    default:
+        return {};
+    }
 }
 
 } // namespace bevel

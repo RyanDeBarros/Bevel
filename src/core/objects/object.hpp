@@ -12,8 +12,9 @@
 namespace bevel
 {
 
-class BRenderContext;
+enum class BObjectType;
 class BModifier;
+class BRenderContext;
 
 class BObject
     : public BEntity<BObject>
@@ -28,7 +29,8 @@ public:
 
     QString name() const;
     void overrideName(QString name);
-    virtual QString typeName() const;
+
+    virtual BObjectType type() const;
 
     BEntityHandle<BObject> parent() const;
     const std::vector<BEntityHandle<BObject>>& children() const;
