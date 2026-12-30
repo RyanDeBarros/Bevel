@@ -2,11 +2,8 @@
     "MainWindow": {
         "Menu": {
             "File": "File",
+            "Scene": "Scene",
             "Window": "Window"
-        },
-
-        "Action": {
-            "OpenFile": "Open file"
         },
 
         "Hierarchy": "Hierarchy",
@@ -14,6 +11,13 @@
         "Inspector": "Inspector",
 
         "Ready": "Ready"
+    },
+
+    "Action": {
+        "OpenFile": "Open file",
+        "NewObject": "New object",
+        "DeleteObject": "Delete object",
+        "DeleteObjectRecursive": "Delete object + children"
     },
 
     "Document": {

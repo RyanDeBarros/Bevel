@@ -9,16 +9,49 @@
 namespace bevel
 {
 
-static const auto s_objectRole = Qt::UserRole;
-
 BHierarchyPanel::BHierarchyPanel(QWidget* parent)
     : QWidget(parent)
 {
     auto* layout = new QVBoxLayout(this);
 
     m_tree = new BHierarchyTreeWidget();
-    connect(m_tree, &QTreeWidget::itemDoubleClicked, this, &BHierarchyPanel::treeDoubleClicked);
-    connect(m_tree, &BHierarchyTreeWidget::itemMoved, this, &BHierarchyPanel::itemMoved);
+    
+    connect(
+        m_tree,
+        &QTreeWidget::itemDoubleClicked,
+        this,
+        &BHierarchyPanel::treeDoubleClicked);
+    
+    connect(
+        m_tree,
+        &BHierarchyTreeWidget::objectMoved,
+        this,
+        &BHierarchyPanel::objectMoved);
+    
+    connect(
+        m_tree,
+        qOverload<>(&BHierarchyTreeWidget::newObject),
+        this,
+        qOverload<>(&BHierarchyPanel::newObject));
+
+    connect(
+        m_tree,
+        qOverload<BObjectHandle>(&BHierarchyTreeWidget::newObject),
+        this,
+        qOverload<BObjectHandle>(&BHierarchyPanel::newObject));
+
+    connect(
+        m_tree,
+        &BHierarchyTreeWidget::deleteObject,
+        this,
+        &BHierarchyPanel::deleteObject);
+
+    connect(
+        m_tree,
+        &BHierarchyTreeWidget::deleteObjectRecursive,
+        this,
+        &BHierarchyPanel::deleteObjectRecursive);
+
     layout->addWidget(m_tree, 1);
 }
 
@@ -32,7 +65,7 @@ void BHierarchyPanel::rebuildTree(const BDocument& document)
     std::unordered_set<BObjectHandle> selectedObjects;
     for (auto* item : m_tree->selectedItems())
     {
-        const auto handle = item->data(0, s_objectRole).value<BObjectHandle>();
+        const auto handle = item->data(0, m_tree->s_objectRole).value<BObjectHandle>();
         selectedObjects.insert(handle);
     }
 
@@ -56,7 +89,7 @@ void BHierarchyPanel::addObjectToTree(
     auto& object = BObject::ref(handle);
 
     item->setText(0, object.name());
-    item->setData(0, s_objectRole, QVariant::fromValue(handle));
+    item->setData(0, m_tree->s_objectRole, QVariant::fromValue(handle));
     item->setExpanded(expandedObjects.contains(handle));
     item->setSelected(selectedObjects.contains(handle));
 
@@ -68,7 +101,7 @@ void BHierarchyPanel::buildExpandedObjectsSet(
     QTreeWidgetItem* item,
     std::unordered_set<BObjectHandle>& expandedObjects)
 {
-    const auto handle = item->data(0, s_objectRole).value<BObjectHandle>();
+    const auto handle = item->data(0, m_tree->s_objectRole).value<BObjectHandle>();
     
     if (item->isExpanded())
         expandedObjects.insert(handle);
@@ -79,7 +112,7 @@ void BHierarchyPanel::buildExpandedObjectsSet(
 
 void BHierarchyPanel::syncTreeItem(QTreeWidgetItem* item)
 {
-    const auto handle = item->data(0, s_objectRole).value<BObjectHandle>();
+    const auto handle = item->data(0, m_tree->s_objectRole).value<BObjectHandle>();
     item->setText(0, BObject::ref(handle).name());
     for (int i = 0; i < item->childCount(); ++i)
         syncTreeItem(item->child(i));
@@ -87,18 +120,8 @@ void BHierarchyPanel::syncTreeItem(QTreeWidgetItem* item)
 
 void BHierarchyPanel::treeDoubleClicked(QTreeWidgetItem* item, int column)
 {
-    const auto handle = item->data(column, s_objectRole).value<BObjectHandle>();
+    const auto handle = item->data(column, m_tree->s_objectRole).value<BObjectHandle>();
     Q_EMIT objectSelected(handle);
-}
-
-void BHierarchyPanel::itemMoved(QTreeWidgetItem& item, QTreeWidgetItem* newParent, size_t newIndex)
-{
-    BObjectHandle handle = item.data(0, s_objectRole).value<BObjectHandle>();
-    BObjectHandle parentHandle = newParent
-        ? newParent->data(0, s_objectRole).value<BObjectHandle>()
-        : BObjectHandle{};
-
-    Q_EMIT objectMoved(handle, parentHandle, newIndex);
 }
 
 } // namespace bevel

@@ -20,6 +20,26 @@ const std::vector<BObjectHandle>& BDocument::objectRoots() const
     return m_objectRoots;
 }
 
+void BDocument::newObject()
+{
+    // TODO dialog to select which kind of object to create, add it to roots, then emit hierarchyChanged
+}
+
+void BDocument::newObject(BObjectHandle parent)
+{
+    // TODO dialog to select which kind of object to create, add it to parent, then emit hierarchyChanged
+}
+
+void BDocument::deleteObject(BEntityHandle<BObject> handle)
+{
+    // TODO
+}
+
+void BDocument::deleteObjectRecursive(BEntityHandle<BObject> handle)
+{
+    // TODO
+}
+
 void BDocument::fileDropped(const BFileKind kind, const QString& file)
 {
     switch (kind)

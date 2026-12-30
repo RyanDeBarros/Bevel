@@ -1,5 +1,7 @@
 #pragma once
 
+#include "core/handle.hpp"
+
 #include <QTreeWidget>
 
 namespace bevel
@@ -16,10 +18,22 @@ public:
     explicit BHierarchyTreeWidget(QWidget* parent = nullptr);
 
 Q_SIGNALS:
-    void itemMoved(QTreeWidgetItem& item, QTreeWidgetItem* newParent, size_t newIndex);
+    void objectMoved(BEntityHandle<BObject> handle, BEntityHandle<BObject> parentHandle, size_t newIndex);
+    void newObject();
+    void newObject(BEntityHandle<BObject> parent);
+    void deleteObject(BEntityHandle<BObject> handle);
+    void deleteObjectRecursive(BEntityHandle<BObject> handle);
 
 protected:
     void dropEvent(QDropEvent* event) override;
+    void contextMenuEvent(QContextMenuEvent* event) override;
+
+private:
+    void showTreeContextMenu(QPoint pos);
+    void showItemContextMenu(QPoint pos, QTreeWidgetItem& item);
+
+public:
+    static const Qt::ItemDataRole s_objectRole;
 };
 
 } // namespace bevel

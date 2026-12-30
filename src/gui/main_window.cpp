@@ -98,10 +98,16 @@ void BMainWindow::createMenuBar()
 {
     auto* file_menu = menuBar()->addMenu(en::load(en::MainWindow::Menu::File));
     file_menu->addAction(
-        en::load(en::MainWindow::Action::OpenFile),
+        en::load(en::Action::OpenFile),
         QKeySequence(Qt::CTRL | Qt::Key_O),
         this,
         &BMainWindow::openFile);
+
+    auto* scene_menu = menuBar()->addMenu(en::load(en::MainWindow::Menu::Scene));
+    scene_menu->addAction(
+        en::load(en::Action::NewObject),
+        m_document.get(),
+        qOverload<>(&BDocument::newObject));
 
     auto* window_menu = menuBar()->addMenu(en::load(en::MainWindow::Menu::Window));
 
@@ -139,10 +145,31 @@ void BMainWindow::connectPanels()
         m_hierarchyPanel,
         &BHierarchyPanel::objectMoved,
         this,
-        [this](BObjectHandle handle, BObjectHandle parentHandle, size_t newIndex) {
-            m_document->moveHandle(handle, parentHandle, newIndex);
-            m_viewportPanel->viewport().update(*m_document);
-        });
+        &BMainWindow::objectMoved);
+
+    connect(
+        m_hierarchyPanel,
+        qOverload<>(&BHierarchyPanel::newObject),
+        m_document.get(),
+        qOverload<>(&BDocument::newObject));
+
+    connect(
+        m_hierarchyPanel,
+        qOverload<BObjectHandle>(&BHierarchyPanel::newObject),
+        m_document.get(),
+        qOverload<BObjectHandle>(&BDocument::newObject));
+
+    connect(
+        m_hierarchyPanel,
+        &BHierarchyPanel::deleteObject,
+        m_document.get(),
+        &BDocument::deleteObject);
+
+    connect(
+        m_hierarchyPanel,
+        &BHierarchyPanel::deleteObjectRecursive,
+        m_document.get(),
+        &BDocument::deleteObjectRecursive);
 
     connect(
         m_document.get(),
@@ -178,7 +205,7 @@ void BMainWindow::openFile()
 
     QStringList files = QFileDialog::getOpenFileNames(
         this,
-        en::load(en::MainWindow::Action::OpenFile),
+        en::load(en::Action::OpenFile),
         gs.value(key, QString()).value<QString>());
 
     if (!files.empty())
@@ -201,6 +228,12 @@ void BMainWindow::openFileImpl(const QString& file)
     {
         m_document->fileDropped(BFileKind::SvgImage, file);
     }
+}
+
+void BMainWindow::objectMoved(BObjectHandle handle, BObjectHandle parentHandle, size_t newIndex)
+{
+    m_document->moveHandle(handle, parentHandle, newIndex);
+    m_viewportPanel->viewport().update(*m_document);
 }
 
 } // namespace bevel

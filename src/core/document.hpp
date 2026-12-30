@@ -26,6 +26,11 @@ Q_SIGNALS:
 public:
     const std::vector<BObjectHandle>& objectRoots() const;
 
+    void newObject();
+    void newObject(BObjectHandle parent);
+    void deleteObject(BEntityHandle<BObject> handle);
+    void deleteObjectRecursive(BEntityHandle<BObject> handle);
+
     void fileDropped(const BFileKind kind, const QString& file);
     void paint(BRenderContext& ctx) const;
 
