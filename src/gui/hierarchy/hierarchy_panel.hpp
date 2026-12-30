@@ -1,10 +1,19 @@
 #pragma once
 
+#include "core/handle.hpp"
+
 #include <QWidget>
+
+#include <unordered_set>
+
+class QTreeWidget;
+class QTreeWidgetItem;
 
 namespace bevel
 {
 
+class BDocument;
+class BHierarchyTreeWidget;
 class BObject;
 
 class BHierarchyPanel
@@ -15,8 +24,32 @@ class BHierarchyPanel
 public:
     explicit BHierarchyPanel(QWidget* parent = nullptr);
 
-signals:
-    void objectSelected(BObject* object);
+Q_SIGNALS:
+    void objectSelected(BEntityHandle<BObject> object);
+    void objectMoved(BEntityHandle<BObject> handle, BEntityHandle<BObject> parentHandle, size_t newIndex);
+
+public:
+    void rebuildTree(const BDocument& document);
+    void syncTreeItems();
+
+private:
+    void addObjectToTree(
+        BEntityHandle<BObject> handle,
+        QTreeWidgetItem* item,
+        const std::unordered_set<BEntityHandle<BObject>>& expandedObjects,
+        const std::unordered_set<BEntityHandle<BObject>>& selectedObjects);
+
+    void buildExpandedObjectsSet(
+        QTreeWidgetItem* item,
+        std::unordered_set<BEntityHandle<BObject>>& expandedObjects);
+
+    void syncTreeItem(QTreeWidgetItem* item);
+
+    void treeDoubleClicked(QTreeWidgetItem* item, int column);
+    void itemMoved(QTreeWidgetItem& item, QTreeWidgetItem* newParent, size_t newIndex);
+
+private:
+    BHierarchyTreeWidget* m_tree = nullptr;
 };
 
 } // namespace bevel

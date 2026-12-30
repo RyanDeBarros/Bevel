@@ -4,7 +4,17 @@
     </qresource>
     <qresource prefix="/styles">
         <file alias="dark">styles/dark.json</file>
-        <file alias="sheets">styles/sheets.json</file>
-        <file alias="main_window">styles/main_window.qss</file>
+    </qresource>
+    <qresource prefix="/sheets">
+        <file alias="sheets">sheets/sheets.json</file>
+        <file alias="main_window">sheets/main_window.qss</file>
+        <file alias="tool_button/no_checked_overlay">sheets/tool_button/no_checked_overlay.qss</file>
+    </qresource>
+    <qresource prefix="/icons">
+        <file alias="icons">icons/icons.json</file>
+        <file alias="lock">icons/lock.svg</file>
+        <file alias="lock_open">icons/lock_open.svg</file>
+        <file alias="properties">icons/properties.svg</file>
+        <file alias="properties_rotated">icons/properties_rotated.svg</file>
     </qresource>
 </RCC>

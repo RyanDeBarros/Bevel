@@ -1,7 +1,12 @@
 {
     "MainWindow": {
         "Menu": {
+            "File": "File",
             "Window": "Window"
+        },
+
+        "Action": {
+            "OpenFile": "Open file"
         },
 
         "Hierarchy": "Hierarchy",
@@ -9,5 +14,33 @@
         "Inspector": "Inspector",
 
         "Ready": "Ready"
+    },
+
+    "Document": {
+        "CannotLoadFile": "Cannot load file",
+        "ErrorOccurredLoadingRasterImage": "Error occurred when loading raster image: \"%1\"",
+        "ErrorOccurredLoadingSvgImage": "Error occurred when loading svg image: \"%1\""
+    },
+
+    "Object": {
+        "DefaultObjectName": "Object #%1"
+    },
+
+    "Inspector": {
+        "ObjectInfoTab": "Object info",
+        "LockObject": "Lock object in panel",
+
+        "ObjectInfo": {
+            "Header": {
+                "General": "General",
+                "Transform": "Transform"
+            },
+
+            "Name": "Name",
+
+            "Translation": "Translation",
+            "Rotation": "Rotation",
+            "Scale": "Scale"
+        }
     }
 }

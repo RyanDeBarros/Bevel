@@ -1,5 +1,7 @@
 target_sources(bevel
     PRIVATE
+        document.cpp
+        handle.cpp
         render_context.cpp
 )
 

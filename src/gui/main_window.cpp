@@ -1,18 +1,27 @@
-#include <gui/main_window.hpp>
+#include "gui/main_window.hpp"
 
-#include <gui/viewport/viewport_panel.hpp>
+#include "core/document.hpp"
 
-#include <gui/hierarchy/hierarchy_panel.hpp>
+#include "gui/viewport/viewport_panel.hpp"
+#include "gui/viewport/viewport.hpp"
 
-#include <gui/inspector/inspector_panel.hpp>
+#include "gui/hierarchy/hierarchy_panel.hpp"
+
+#include "gui/inspector/inspector_panel.hpp"
+
+#include "util/gui_state.hpp"
 
 #include <QDockWidget>
+#include <QDropEvent>
+#include <QFileDialog>
 #include <QMenuBar>
+#include <QMimeData>
 #include <QScreen>
 #include <QStatusBar>
 
+#include <generated/gui_state.hpp>
 #include <generated/locale/en.hpp>
-#include <generated/styles/sheets.hpp>
+#include <generated/sheets.hpp>
 
 namespace bevel
 {
@@ -20,6 +29,8 @@ namespace bevel
 BMainWindow::BMainWindow(QWidget* parent)
     : QMainWindow(parent)
 {
+    m_document = std::make_unique<BDocument>();
+
     setWindowTitle("Bevel");
     resize(1920, 1080);
     move(screen()->geometry().center() - frameGeometry().center());
@@ -31,26 +42,50 @@ BMainWindow::BMainWindow(QWidget* parent)
     createMenuBar();
     connectPanels();
 
-    statusBar()->showMessage(en::loadString(en::MainWindow::Ready));
+    statusBar()->showMessage(en::load(en::MainWindow::Ready));
 
-    setStyleSheet(sheets::loadStyleSheet(sheets::MainWindow));
+    setStyleSheet(sheets::load(sheets::MainWindow));
+}
+
+BMainWindow::~BMainWindow() = default;
+
+void BMainWindow::dragEnterEvent(QDragEnterEvent* event)
+{
+    if (event->mimeData()->hasUrls())
+        event->acceptProposedAction();
+    else
+        event->ignore();
+}
+
+void BMainWindow::dropEvent(QDropEvent* event)
+{
+    if (!event->mimeData()->hasUrls())
+        return;
+
+    for (const QUrl& url : event->mimeData()->urls())
+    {
+        if (!url.isLocalFile())
+            continue;
+
+        openFileImpl(url.toLocalFile());
+    }
 }
 
 void BMainWindow::createPanels()
 {
     m_viewportPanel = new BViewportPanel();
     auto* viewportDock = createPanelDock(
-        en::loadString(en::MainWindow::Viewport),
+        en::load(en::MainWindow::Viewport),
         m_viewportPanel);
 
     m_hierarchyPanel = new BHierarchyPanel();
     auto* hierarchyDock = createPanelDock(
-        en::loadString(en::MainWindow::Hierarchy),
+        en::load(en::MainWindow::Hierarchy),
         m_hierarchyPanel);
 
     m_inspectorPanel = new BInspectorPanel();
     auto* inspectorDock = createPanelDock(
-        en::loadString(en::MainWindow::Inspector),
+        en::load(en::MainWindow::Inspector),
         m_inspectorPanel);
 
     splitDockWidget(hierarchyDock, viewportDock, Qt::Horizontal);
@@ -61,7 +96,14 @@ void BMainWindow::createPanels()
 
 void BMainWindow::createMenuBar()
 {
-    auto* window_menu = menuBar()->addMenu(en::loadString(en::MainWindow::Menu::Window));
+    auto* file_menu = menuBar()->addMenu(en::load(en::MainWindow::Menu::File));
+    file_menu->addAction(
+        en::load(en::MainWindow::Action::OpenFile),
+        QKeySequence(Qt::CTRL | Qt::Key_O),
+        this,
+        &BMainWindow::openFile);
+
+    auto* window_menu = menuBar()->addMenu(en::load(en::MainWindow::Menu::Window));
 
     for (auto* dock : m_panelDocks)
         window_menu->addAction(dock->toggleViewAction());
@@ -85,9 +127,80 @@ QDockWidget* BMainWindow::createPanelDock(const QString& title, QWidget* panel)
     return dock;
 }
 
-void BMainWindow::connectPanels() const
+void BMainWindow::connectPanels()
 {
-    connect(m_hierarchyPanel, &BHierarchyPanel::objectSelected, m_inspectorPanel, &BInspectorPanel::inspectObject);
+    connect(
+        m_hierarchyPanel,
+        &BHierarchyPanel::objectSelected,
+        m_inspectorPanel,
+        &BInspectorPanel::selectObject);
+
+    connect(
+        m_hierarchyPanel,
+        &BHierarchyPanel::objectMoved,
+        this,
+        [this](BObjectHandle handle, BObjectHandle parentHandle, size_t newIndex) {
+            m_document->moveHandle(handle, parentHandle, newIndex);
+            m_viewportPanel->viewport().update(*m_document);
+        });
+
+    connect(
+        m_document.get(),
+        &BDocument::hierarchyChanged,
+        m_hierarchyPanel,
+        &BHierarchyPanel::rebuildTree);
+
+    connect(
+        m_document.get(),
+        &BDocument::hierarchyChanged,
+        &m_viewportPanel->viewport(),
+        qOverload<const BDocument&>(&BViewport::update));
+
+    connect(
+        m_inspectorPanel,
+        &BInspectorPanel::nameChanged,
+        m_hierarchyPanel,
+        &BHierarchyPanel::syncTreeItems);
+
+    connect(
+        m_inspectorPanel,
+        &BInspectorPanel::transformChanged,
+        &m_viewportPanel->viewport(),
+        qOverload<>(&BViewport::update));
+
+    Q_EMIT m_document->hierarchyChanged(*m_document);
+}
+
+void BMainWindow::openFile()
+{
+    BGuiState gs;
+    const auto key = gui_state::load(gui_state::FileIO::LastDirectory);
+
+    QStringList files = QFileDialog::getOpenFileNames(
+        this,
+        en::load(en::MainWindow::Action::OpenFile),
+        gs.value(key, QString()).value<QString>());
+
+    if (!files.empty())
+        gs.setValue(key, QFileInfo(files.last()).absolutePath());
+
+    for (const QString& file : files)
+        openFileImpl(file);
+}
+
+void BMainWindow::openFileImpl(const QString& file)
+{
+    if (file.endsWith(QStringLiteral(".bmp"), Qt::CaseInsensitive)
+        || file.endsWith(QStringLiteral(".png"), Qt::CaseInsensitive)
+        || file.endsWith(QStringLiteral(".jpg"), Qt::CaseInsensitive)
+        || file.endsWith(QStringLiteral(".jpeg"), Qt::CaseInsensitive))
+    {
+        m_document->fileDropped(BFileKind::RasterImage, file);
+    }
+    else if (file.endsWith(QStringLiteral(".svg"), Qt::CaseInsensitive))
+    {
+        m_document->fileDropped(BFileKind::SvgImage, file);
+    }
 }
 
 } // namespace bevel

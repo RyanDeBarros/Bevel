@@ -1,0 +1,11 @@
+The Qt Toolkit is Copyright (C) 2018 The Qt Company Ltd.
+and other contributors.
+
+Qt components are licensed under the GNU Lesser General
+Public License version 3 (LGPLv3), unless otherwise
+specified.
+
+See LGPLv3.txt for the license terms.
+
+Official Qt licensing information:
+https://www.qt.io/licensing/

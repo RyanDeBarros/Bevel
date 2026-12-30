@@ -1,5 +1,11 @@
 #pragma once
 
+#include "core/entity.hpp"
+
+#include "core/math/affine_transform.hpp"
+
+#include <QString>
+
 #include <memory>
 #include <vector>
 
@@ -10,15 +16,43 @@ class BRenderContext;
 class BModifier;
 
 class BObject
+    : public BEntity<BObject>
 {
 public:
     virtual ~BObject() = default;
 
-    void 
+    void paint(BRenderContext& ctx);
+
+    const BAffineTransform& transform() const;
+    BAffineTransform& transform();
+
+    QString name() const;
+    void overrideName(QString name);
+
+    BEntityHandle<BObject> parent() const;
+    const std::vector<BEntityHandle<BObject>>& children() const;
+    size_t siblingPosition() const;
+
+    void addChild(BEntityHandle<BObject> child);
+    void insertChild(size_t i, BEntityHandle<BObject> child);
+    void clearChildren();
+    void unparent();
+
+protected:
+    virtual void paintImpl(BRenderContext& ctx);
+    virtual QString nameImpl() const;
 
 private:
-    std::vector<std::unique_ptr<BObject>> m_children;
-    std::vector<std::unique_ptr<BModifier>> m_modifiers;
+    BEntityHandle<BObject> m_parent;
+    size_t m_siblingPosition = 0;
+    std::vector<BEntityHandle<BObject>> m_children;
+
+    BAffineTransform m_transform;
+    std::vector<BEntityHandle<BModifier>> m_modifiers;
+
+    std::optional<QString> m_overriddenName;
 };
+
+using BObjectHandle = BEntityHandle<BObject>;
 
 } // namespace bevel

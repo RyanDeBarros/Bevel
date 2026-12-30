@@ -1,6 +1,6 @@
 #include <QApplication>
 
-#include <gui/main_window.hpp>
+#include "gui/main_window.hpp"
 
 namespace bevel
 {
@@ -10,7 +10,7 @@ static int run(int argc, char* argv[])
     QApplication app(argc, argv);
 
     BMainWindow window;
-    window.show();
+    window.showMaximized();
 
     return app.exec();
 }

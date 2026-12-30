@@ -3,8 +3,9 @@
 #include <string_view>
 
 class QColor;
-class QString;
+class QIcon;
 class QJsonValue;
+class QString;
 
 namespace bevel
 {
@@ -16,5 +17,7 @@ extern QColor toColor(const QJsonValue& color);
 
 extern QString retrieveStyleSheet(const QString& stylesheet);
 extern QString retrieveStyleSheet(const QJsonValue& stylesheet);
+
+extern QIcon toIcon(const QJsonValue& icon);
 
 } // namespace bevel

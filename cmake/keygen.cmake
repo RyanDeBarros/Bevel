@@ -24,6 +24,8 @@ function(keygen)
         "${oneValueArgs}"
         "${multiValueArgs}"
     )
+    
+    set(KEYGEN_SCRIPT "${CMAKE_SOURCE_DIR}/tools/keygen.py")
 
     execute_process(
         COMMAND "${Python3_EXECUTABLE}"
@@ -47,8 +49,6 @@ function(keygen)
         OUTPUT_VARIABLE KEYGEN_OUTPUT
         ERROR_VARIABLE KEYGEN_ERROR
     )
-
-    message(STATUS "Key generation output:\n${KEYGEN_OUTPUT}")
 
     if(NOT KEYGEN_RESULT EQUAL 0)
         message(FATAL_ERROR "Key generation failed:\n${KEYGEN_ERROR}")

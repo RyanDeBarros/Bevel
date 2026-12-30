@@ -1,11 +1,12 @@
-#include <gui/translate.hpp>
-
-#include <generated/colors.hpp>
+#include "gui/translate.hpp"
 
 #include <QColor>
 #include <QCoreApplication>
 #include <QFile>
+#include <QIcon>
 #include <QJsonValue>
+
+#include <generated/color_decl.hpp>
 
 namespace bevel
 {
@@ -27,7 +28,7 @@ QColor toColor(const QJsonValue& color)
 
 QString retrieveStyleSheet(const QString& stylesheet)
 {
-    const QString qrc_path = QStringLiteral(":/styles/") + stylesheet;
+    const QString qrc_path = QStringLiteral(":/sheets/") + stylesheet;
 
     QFile file(qrc_path);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
@@ -46,7 +47,7 @@ QString retrieveStyleSheet(const QString& stylesheet)
         QRegularExpressionMatch match = matches.next();
 
         QString variable = match.captured(1);
-        QString replacement = dark::loadColor(variable).name();
+        QString replacement = dark::load(variable).name();
 
         content.replace(match.captured(0), replacement);
     }
@@ -57,6 +58,11 @@ QString retrieveStyleSheet(const QString& stylesheet)
 QString retrieveStyleSheet(const QJsonValue& stylesheet)
 {
     return retrieveStyleSheet(stylesheet.toString());
+}
+
+QIcon toIcon(const QJsonValue& icon)
+{
+    return QIcon(icon.toString());
 }
 
 } // namespace bevel
