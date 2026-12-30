@@ -7,6 +7,17 @@
 namespace bevel
 {
 
+BObjectHandle BObject::clone(BEntityPool<BObject>& pool) const
+{
+    BObjectHandle cloned = cloneImpl(pool);
+
+    BObject& clonedObject = BObject::ref(cloned);
+    for (BObjectHandle child : m_children)
+        clonedObject.addChild(BObject::ref(child).clone(pool));
+
+    return cloned;
+}
+
 void BObject::paint(BRenderContext& ctx)
 {
     BRenderTransaction _(ctx);
@@ -15,7 +26,7 @@ void BObject::paint(BRenderContext& ctx)
 
     paintImpl(ctx);
 
-    for (BEntityHandle<BObject> child : m_children)
+    for (BObjectHandle child : m_children)
         BObject::ref(child).paint(ctx);
 }
 
@@ -44,12 +55,12 @@ BObjectType BObject::type() const
     return BObjectType::Default;
 }
 
-BEntityHandle<BObject> BObject::parent() const
+BObjectHandle BObject::parent() const
 {
     return m_parent;
 }
 
-const std::vector<BEntityHandle<BObject>>& BObject::children() const
+const std::vector<BObjectHandle>& BObject::children() const
 {
     return m_children;
 }
@@ -59,7 +70,7 @@ size_t BObject::siblingPosition() const
     return m_siblingPosition;
 }
 
-void BObject::addChild(BEntityHandle<BObject> child)
+void BObject::addChild(BObjectHandle child)
 {
     BObject& childObject = BObject::ref(child);
     if (childObject.m_parent != handle())
@@ -72,7 +83,7 @@ void BObject::addChild(BEntityHandle<BObject> child)
     m_children.push_back(child);
 }
 
-void BObject::insertChild(size_t i, BEntityHandle<BObject> child)
+void BObject::insertChild(size_t i, BObjectHandle child)
 {
     BObject& childObject = BObject::ref(child);
     m_children.insert(m_children.begin() + i, child);
@@ -117,6 +128,11 @@ void BObject::unparent()
 
     parentObject.m_children.erase(parentObject.m_children.begin() + m_siblingPosition);
     m_parent = {};
+}
+
+BObjectHandle BObject::cloneImpl(BEntityPool<BObject>& pool) const
+{
+    return pool.add<BObject>().first;
 }
 
 void BObject::paintImpl(BRenderContext&)

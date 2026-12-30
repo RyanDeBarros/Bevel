@@ -66,6 +66,19 @@ void BDocument::moveObject(BObjectHandle handle, BObjectHandle parentHandle, siz
     }
 }
 
+void BDocument::cloneObject(BObjectHandle source, BObjectHandle underParent)
+{
+    addObjectRaw(BObject::ref(source).clone(m_objectPool), underParent);
+    Q_EMIT hierarchyChanged(*this);
+}
+
+void BDocument::duplicateObject(BObjectHandle source)
+{
+    BObject& object = BObject::ref(source);
+    insertObjectRaw(objectIndexInParent(source) + 1, object.clone(m_objectPool), object.parent());
+    Q_EMIT hierarchyChanged(*this);
+}
+
 void BDocument::fileDropped(const BFileKind kind, const QString& file)
 {
     switch (kind)

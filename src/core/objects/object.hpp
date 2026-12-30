@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/entity.hpp"
+#include "core/entity_pool.hpp"
 
 #include "core/math/affine_transform.hpp"
 
@@ -22,6 +22,7 @@ class BObject
 public:
     virtual ~BObject() = default;
 
+    BEntityHandle<BObject> clone(BEntityPool<BObject>& pool) const;
     void paint(BRenderContext& ctx);
 
     const BAffineTransform& transform() const;
@@ -42,6 +43,7 @@ public:
     void unparent();
 
 protected:
+    virtual BEntityHandle<BObject> cloneImpl(BEntityPool<BObject>& pool) const;
     virtual void paintImpl(BRenderContext& ctx);
     virtual QString nameImpl() const;
 

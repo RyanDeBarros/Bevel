@@ -19,6 +19,13 @@ bool BSvgObject::load(QString svgFile)
     return m_media.load(svgFile);
 }
 
+BObjectHandle BSvgObject::cloneImpl(BEntityPool<BObject>& pool) const
+{
+    auto [handle, object] = pool.add<BSvgObject>();
+    object->load(m_media.filename());
+    return handle;
+}
+
 void BSvgObject::paintImpl(BRenderContext& ctx)
 {
     m_media.paint(ctx);

@@ -10,6 +10,12 @@ BObjectType BRasterizerObject::type() const
     return BObjectType::Rasterizer;
 }
 
+BObjectHandle BRasterizerObject::cloneImpl(BEntityPool<BObject>& pool) const
+{
+    // TODO copy any data?
+    return pool.add<BRasterizerObject>().first;
+}
+
 void BRasterizerObject::paintImpl(BRenderContext& ctx)
 {
     // TODO

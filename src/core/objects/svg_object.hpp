@@ -22,6 +22,7 @@ public:
     bool load(QString svgFile);
 
 protected:
+    BObjectHandle cloneImpl(BEntityPool<BObject>& pool) const;
     void paintImpl(BRenderContext& ctx) override;
     QString nameImpl() const override;
 

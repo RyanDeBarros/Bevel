@@ -32,6 +32,8 @@ public:
     void deleteObject(BObjectHandle handle);
     void deleteObjectRecursive(BObjectHandle handle);
     void moveObject(BObjectHandle handle, BObjectHandle parentHandle, size_t newIndex);
+    void cloneObject(BObjectHandle source, BObjectHandle underParent);
+    void duplicateObject(BObjectHandle source);
 
     void fileDropped(const BFileKind kind, const QString& file);
     void paint(BRenderContext& ctx) const;

@@ -15,9 +15,16 @@
 
     "Action": {
         "OpenFile": "Open file",
-        "NewObject": "New object",
-        "DeleteObject": "Delete object",
-        "DeleteObjectRecursive": "Delete object + children"
+
+        "Object": {
+            "New": "New object",
+            "Delete": "Delete object",
+            "DeleteRecursive": "Delete object + children",
+            "Duplicate": "Duplicate object",
+            "Copy": "Copy object",
+            "Cut": "Cut object",
+            "Paste": "Paste object"
+        }
     },
 
     "Document": {

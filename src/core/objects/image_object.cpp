@@ -19,6 +19,13 @@ bool BImageObject::load(const QString& imageFile)
     return m_media.load(imageFile);
 }
 
+BObjectHandle BImageObject::cloneImpl(BEntityPool<BObject>& pool) const
+{
+    auto [handle, object] = pool.add<BImageObject>();
+    object->load(m_media.filename());
+    return handle;
+}
+
 void BImageObject::paintImpl(BRenderContext& ctx)
 {
     m_media.paint(ctx);
