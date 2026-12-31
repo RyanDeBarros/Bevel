@@ -25,23 +25,29 @@ public:
 Q_SIGNALS:
     void hierarchyChanged(const BDocument&);
     void selectObject(BObjectHandle handle);
+    void selectObjects(std::vector<BObjectHandle>& handle);
 
 public:
     const std::vector<BObjectHandle>& objectRoots() const;
 
-    void newObject();
-    void newObject(BObjectHandle parent);
+    void moveObject(BObjectHandle handle, BObjectHandle parentHandle, size_t newIndex);
 
+    void newObject();
+    void pasteObject();
+
+    void newObject(BObjectHandle parent);
+    void copyObject(BObjectHandle handle);
+    void cutObject(BObjectHandle handle);
+    void pasteObject(BObjectHandle underParent);
+    void duplicateObject(BObjectHandle handle);
     void deleteObject(BObjectHandle handle);
     void deleteObjectRecursive(BObjectHandle handle);
 
-    void moveObject(BObjectHandle handle, BObjectHandle parentHandle, size_t newIndex);
-
-    void copyObject(BObjectHandle handle);
-    void cutObject(BObjectHandle handle);
-    void pasteObject();
-    void pasteObject(BObjectHandle underParent);
-    void duplicateObject(BObjectHandle handle);
+    void copyObjects(std::vector<BObjectHandle>& handles);
+    void cutObjects(std::vector<BObjectHandle>& handles);
+    void duplicateObjects(std::vector<BObjectHandle>& handles);
+    void deleteObjects(std::vector<BObjectHandle>& handles);
+    void deleteObjectsRecursive(std::vector<BObjectHandle>& handles);
 
     void fileDropped(const BFileKind kind, const QString& file);
     void paint(BRenderContext& ctx) const;
@@ -60,6 +66,8 @@ private:
     void detachObjectRecursiveRaw(BObjectHandle handle);
     void deleteObjectRaw(BObjectHandle handle);
     void deleteObjectRecursiveRaw(BObjectHandle handle);
+
+    void clearOrphans();
 
     BObjectHandle newObjectDialogResult();
     BObjectHandle instantiate(BObjectType type);

@@ -12,17 +12,21 @@
 namespace bevel
 {
 
-void BClipboard::copyObject(const BEntityHandle<BObject>& handle)
+void BClipboard::copyObjectList(const std::vector<BObjectHandle>& handles)
 {
     QByteArray bytes;
     QDataStream out(&bytes, QIODevice::WriteOnly);
-    out << handle;
+    
+    out << handles.size();
+    for (BObjectHandle handle : handles)
+        out << handle;
+    
     auto* mimeData = new QMimeData();
     mimeData->setData(mime::load(mime::application::object), bytes);
     QApplication::clipboard()->setMimeData(mimeData);
 }
 
-std::optional<BObjectHandle> BClipboard::pasteObject()
+std::optional<std::vector<BObjectHandle>> BClipboard::pasteObjectList()
 {
     const auto* mimeData = QApplication::clipboard()->mimeData();
     if (!mimeData || !mimeData->hasFormat(mime::load(mime::application::object)))
@@ -30,9 +34,15 @@ std::optional<BObjectHandle> BClipboard::pasteObject()
 
     QByteArray bytes = mimeData->data(mime::load(mime::application::object));
     QDataStream in(&bytes, QIODevice::ReadOnly);
-    BObjectHandle handle;
-    in >> handle;
-    return handle;
+
+    std::vector<BObjectHandle> handles;
+    size_t size;
+    in >> size;
+    handles.resize(size);
+    for (BObjectHandle& handle : handles)
+        in >> handle;
+
+    return handles;
 }
 
 } // namespace bevel

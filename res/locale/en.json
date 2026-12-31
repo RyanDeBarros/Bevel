@@ -23,7 +23,13 @@
             "Duplicate": "Duplicate object",
             "Copy": "Copy object",
             "Cut": "Cut object",
-            "Paste": "Paste object"
+            "Paste": "Paste object",
+
+            "DeleteMulti": "Delete objects",
+            "DeleteRecursiveMulti": "Delete objects + children",
+            "DuplicateMulti": "Duplicate objects",
+            "CopyMulti": "Copy objects",
+            "CutMulti": "Cut objects"
         }
     },
 

@@ -24,12 +24,21 @@ Q_SIGNALS:
     void pasteObject();
     
     void newObject(BEntityHandle<BObject> parent);
-    void deleteObject(BEntityHandle<BObject> handle);
-    void deleteObjectRecursive(BEntityHandle<BObject> handle);
     void copyObject(BEntityHandle<BObject> handle);
     void cutObject(BEntityHandle<BObject> handle);
     void pasteObject(BEntityHandle<BObject> handle);
     void duplicateObject(BEntityHandle<BObject> handle);
+    void deleteObject(BEntityHandle<BObject> handle);
+    void deleteObjectRecursive(BEntityHandle<BObject> handle);
+
+    void copyObjects(std::vector<BEntityHandle<BObject>>& handles);
+    void cutObjects(std::vector<BEntityHandle<BObject>>& handles);
+    void duplicateObjects(std::vector<BEntityHandle<BObject>>& handles);
+    void deleteObjects(std::vector<BEntityHandle<BObject>>& handles);
+    void deleteObjectsRecursive(std::vector<BEntityHandle<BObject>>& handles);
+
+public:
+    BEntityHandle<BObject> toHandle(QTreeWidgetItem* item);
 
 protected:
     void dropEvent(QDropEvent* event) override;
@@ -37,7 +46,8 @@ protected:
 
 private:
     void showTreeContextMenu(QPoint pos);
-    void showItemContextMenu(QPoint pos, QTreeWidgetItem& item);
+    void showItemContextMenu(QPoint pos, QTreeWidgetItem* item);
+    void showMultiItemContextMenu(QPoint pos);
 
 public:
     static const Qt::ItemDataRole s_objectRole;

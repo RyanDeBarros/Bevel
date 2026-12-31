@@ -34,6 +34,7 @@ public:
     virtual BObjectType type() const;
 
     BEntityHandle<BObject> parent() const;
+    bool isDescendantOf(BEntityHandle<BObject> ancestor) const;
     const std::vector<BEntityHandle<BObject>>& children() const;
     size_t siblingPosition() const;
 

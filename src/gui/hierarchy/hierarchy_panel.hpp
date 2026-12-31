@@ -33,6 +33,7 @@ public:
     void rebuildTree(const BDocument& document);
     void syncTreeItems();
     void selectObject(BEntityHandle<BObject> handle);
+    void selectObjects(const std::vector<BEntityHandle<BObject>>& handles);
 
 private:
     void addObjectToTree(

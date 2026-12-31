@@ -28,8 +28,6 @@ void BViewport::update(const BDocument& document)
 
 void BViewport::paintEvent(QPaintEvent* event)
 {
-    Q_UNUSED(event);
-
     if (m_document)
     {
         BRenderContext ctx(*this);

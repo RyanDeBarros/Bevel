@@ -136,101 +136,50 @@ QDockWidget* BMainWindow::createPanelDock(const QString& title, QWidget* panel)
 
 void BMainWindow::connectPanels()
 {
-    connect(
-        m_hierarchyPanel,
-        &BHierarchyPanel::objectSelected,
-        m_inspectorPanel,
-        &BInspectorPanel::selectObject);
+    connect(m_hierarchyPanel, &BHierarchyPanel::objectSelected, m_inspectorPanel, &BInspectorPanel::selectObject);
+    
+    connect(m_hierarchyPanel->tree(), &BHierarchyTreeWidget::objectMoved, this, &BMainWindow::objectMoved);
 
-    connect(
-        m_hierarchyPanel->tree(),
-        &BHierarchyTreeWidget::objectMoved,
-        this,
-        &BMainWindow::objectMoved);
+    connect(m_hierarchyPanel->tree(), qOverload<>(&BHierarchyTreeWidget::newObject),
+        m_document.get(), qOverload<>(&BDocument::newObject));
+    connect(m_hierarchyPanel->tree(), qOverload<>(&BHierarchyTreeWidget::pasteObject),
+        m_document.get(), qOverload<>(&BDocument::pasteObject));
+    connect(m_hierarchyPanel->tree(), qOverload<BObjectHandle>(&BHierarchyTreeWidget::newObject),
+        m_document.get(), qOverload<BObjectHandle>(&BDocument::newObject));
+    connect(m_hierarchyPanel->tree(), &BHierarchyTreeWidget::copyObject,
+        m_document.get(), &BDocument::copyObject);
+    connect(m_hierarchyPanel->tree(), &BHierarchyTreeWidget::cutObject,
+        m_document.get(), &BDocument::cutObject);
+    connect(m_hierarchyPanel->tree(), qOverload<BObjectHandle>(&BHierarchyTreeWidget::pasteObject),
+        m_document.get(), qOverload<BObjectHandle>(&BDocument::pasteObject));
+    connect(m_hierarchyPanel->tree(), &BHierarchyTreeWidget::duplicateObject,
+        m_document.get(), &BDocument::duplicateObject);
+    connect(m_hierarchyPanel->tree(), &BHierarchyTreeWidget::deleteObject,
+        m_document.get(), &BDocument::deleteObject);
+    connect(m_hierarchyPanel->tree(), &BHierarchyTreeWidget::deleteObjectRecursive,
+        m_document.get(), &BDocument::deleteObjectRecursive);
+    connect(m_hierarchyPanel->tree(), &BHierarchyTreeWidget::copyObjects,
+        m_document.get(), &BDocument::copyObjects);
+    connect(m_hierarchyPanel->tree(), &BHierarchyTreeWidget::cutObjects,
+        m_document.get(), &BDocument::cutObjects);
+    connect(m_hierarchyPanel->tree(), &BHierarchyTreeWidget::duplicateObjects,
+        m_document.get(), &BDocument::duplicateObjects);
+    connect(m_hierarchyPanel->tree(), &BHierarchyTreeWidget::deleteObjects,
+        m_document.get(), &BDocument::deleteObjects);
+    connect(m_hierarchyPanel->tree(), &BHierarchyTreeWidget::deleteObjectsRecursive,
+        m_document.get(), &BDocument::deleteObjectsRecursive);
+    
+    connect(m_document.get(), &BDocument::hierarchyChanged, m_hierarchyPanel, &BHierarchyPanel::rebuildTree);
+    connect(m_document.get(), &BDocument::selectObject, m_hierarchyPanel, &BHierarchyPanel::selectObject);
+    connect(m_document.get(), &BDocument::selectObjects, m_hierarchyPanel, &BHierarchyPanel::selectObjects);
+    
+    connect(m_document.get(), &BDocument::hierarchyChanged,
+        &m_viewportPanel->viewport(), qOverload<const BDocument&>(&BViewport::update));
 
-    connect(
-        m_hierarchyPanel->tree(),
-        qOverload<>(&BHierarchyTreeWidget::newObject),
-        m_document.get(),
-        qOverload<>(&BDocument::newObject));
+    connect(m_inspectorPanel, &BInspectorPanel::nameChanged, m_hierarchyPanel, &BHierarchyPanel::syncTreeItems);
 
-    connect(
-        m_hierarchyPanel->tree(),
-        qOverload<>(&BHierarchyTreeWidget::pasteObject),
-        m_document.get(),
-        qOverload<>(&BDocument::pasteObject));
-
-    connect(
-        m_hierarchyPanel->tree(),
-        qOverload<BObjectHandle>(&BHierarchyTreeWidget::newObject),
-        m_document.get(),
-        qOverload<BObjectHandle>(&BDocument::newObject));
-
-    connect(
-        m_hierarchyPanel->tree(),
-        &BHierarchyTreeWidget::deleteObject,
-        m_document.get(),
-        &BDocument::deleteObject);
-
-    connect(
-        m_hierarchyPanel->tree(),
-        &BHierarchyTreeWidget::deleteObjectRecursive,
-        m_document.get(),
-        &BDocument::deleteObjectRecursive);
-
-    connect(
-        m_hierarchyPanel->tree(),
-        &BHierarchyTreeWidget::copyObject,
-        m_document.get(),
-        &BDocument::copyObject);
-
-    connect(
-        m_hierarchyPanel->tree(),
-        &BHierarchyTreeWidget::cutObject,
-        m_document.get(),
-        &BDocument::cutObject);
-
-    connect(
-        m_hierarchyPanel->tree(),
-        qOverload<BObjectHandle>(&BHierarchyTreeWidget::pasteObject),
-        m_document.get(),
-        qOverload<BObjectHandle>(&BDocument::pasteObject));
-
-    connect(
-        m_hierarchyPanel->tree(),
-        &BHierarchyTreeWidget::duplicateObject,
-        m_document.get(),
-        &BDocument::duplicateObject);
-
-    connect(
-        m_document.get(),
-        &BDocument::hierarchyChanged,
-        m_hierarchyPanel,
-        &BHierarchyPanel::rebuildTree);
-
-    connect(
-        m_document.get(),
-        &BDocument::hierarchyChanged,
-        &m_viewportPanel->viewport(),
-        qOverload<const BDocument&>(&BViewport::update));
-
-    connect(
-        m_document.get(),
-        &BDocument::selectObject,
-        m_hierarchyPanel,
-        &BHierarchyPanel::selectObject);
-
-    connect(
-        m_inspectorPanel,
-        &BInspectorPanel::nameChanged,
-        m_hierarchyPanel,
-        &BHierarchyPanel::syncTreeItems);
-
-    connect(
-        m_inspectorPanel,
-        &BInspectorPanel::transformChanged,
-        &m_viewportPanel->viewport(),
-        qOverload<>(&BViewport::update));
+    connect(m_inspectorPanel, &BInspectorPanel::transformChanged,
+        &m_viewportPanel->viewport(), qOverload<>(&BViewport::update));
 
     Q_EMIT m_document->hierarchyChanged(*m_document);
 }

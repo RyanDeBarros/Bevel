@@ -60,6 +60,15 @@ BObjectHandle BObject::parent() const
     return m_parent;
 }
 
+bool BObject::isDescendantOf(BObjectHandle ancestor) const
+{
+    const BObject* ancestorPtr = BObject::ptr(ancestor);
+    const BObject* parent = BObject::ptr(m_parent);
+    while (parent && parent != ancestorPtr)
+        parent = BObject::ptr(parent->m_parent);
+    return parent && parent == ancestorPtr;
+}
+
 const std::vector<BObjectHandle>& BObject::children() const
 {
     return m_children;
