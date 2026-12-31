@@ -14,6 +14,7 @@ template<typename Derived>
 class BEntity
 {
 public:
+    using BTypedHandleC = BEntityHandleC<Derived>;
     using BTypedHandle = BEntityHandle<Derived>;
 
     BEntity()
@@ -67,15 +68,29 @@ public:
         }
     }
 
-    BTypedHandle handle() const
+    BTypedHandleC handle() const
     {
         return m_handle;
     }
 
-    static bool exists(BTypedHandle handle)
+    BTypedHandle handle()
+    {
+        return m_handle;
+    }
+
+    static bool exists(BTypedHandleC handle)
     {
         std::lock_guard lock(s_mutex);
         return existsUnsafe(handle);
+    }
+
+    static const Derived* ptr(BTypedHandleC handle)
+    {
+        std::lock_guard lock(s_mutex);
+        if (existsUnsafe(handle))
+            return s_lut[handle.index()];
+        else
+            return nullptr;
     }
 
     static Derived* ptr(BTypedHandle handle)
@@ -87,6 +102,14 @@ public:
             return nullptr;
     }
 
+    static const Derived& ref(BTypedHandleC handle)
+    {
+        if (auto* entity = ptr(handle))
+            return *entity;
+        else
+            throw std::runtime_error("Handle does not exist");
+    }
+
     static Derived& ref(BTypedHandle handle)
     {
         if (auto* entity = ptr(handle))
@@ -96,7 +119,7 @@ public:
     }
 
 private:
-    static bool existsUnsafe(BTypedHandle handle)
+    static bool existsUnsafe(BTypedHandleC handle)
     {
         return handle.valid()
             && handle.index() < s_lut.size()

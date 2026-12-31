@@ -33,8 +33,11 @@ public:
 
     virtual BObjectType type() const;
 
-    BEntityHandle<BObject> parent() const;
-    const std::vector<BEntityHandle<BObject>>& children() const;
+    BEntityHandleC<BObject> parent() const;
+    BEntityHandle<BObject> parent();
+    size_t childrenCount() const;
+    BEntityHandleC<BObject> childAt(size_t i) const;
+    const std::vector<BEntityHandle<BObject>>& children();
     size_t siblingPosition() const;
 
     void addChild(BEntityHandle<BObject> child);
@@ -59,5 +62,6 @@ private:
 };
 
 using BObjectHandle = BEntityHandle<BObject>;
+using BObjectHandleC = BEntityHandleC<BObject>;
 
 } // namespace bevel

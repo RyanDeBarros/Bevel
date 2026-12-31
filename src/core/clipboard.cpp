@@ -18,7 +18,7 @@ void BClipboard::copyObjectList(const std::vector<BObjectHandle>& handles)
     QDataStream out(&bytes, QIODevice::WriteOnly);
     
     out << handles.size();
-    for (BObjectHandle handle : handles)
+    for (BObjectHandleC handle : handles)
         out << handle;
     
     auto* mimeData = new QMimeData();
@@ -26,7 +26,21 @@ void BClipboard::copyObjectList(const std::vector<BObjectHandle>& handles)
     QApplication::clipboard()->setMimeData(mimeData);
 }
 
-std::optional<std::vector<BObjectHandle>> BClipboard::pasteObjectList()
+void BClipboard::copyObjectList(const std::vector<BObjectHandleC>& handles)
+{
+    QByteArray bytes;
+    QDataStream out(&bytes, QIODevice::WriteOnly);
+
+    out << handles.size();
+    for (BObjectHandleC handle : handles)
+        out << handle;
+
+    auto* mimeData = new QMimeData();
+    mimeData->setData(mime::load(mime::application::object), bytes);
+    QApplication::clipboard()->setMimeData(mimeData);
+}
+
+std::optional<std::vector<BObjectHandleC>> BClipboard::pasteObjectList()
 {
     const auto* mimeData = QApplication::clipboard()->mimeData();
     if (!mimeData || !mimeData->hasFormat(mime::load(mime::application::object)))
@@ -35,11 +49,11 @@ std::optional<std::vector<BObjectHandle>> BClipboard::pasteObjectList()
     QByteArray bytes = mimeData->data(mime::load(mime::application::object));
     QDataStream in(&bytes, QIODevice::ReadOnly);
 
-    std::vector<BObjectHandle> handles;
+    std::vector<BObjectHandleC> handles;
     size_t size;
     in >> size;
     handles.resize(size);
-    for (BObjectHandle& handle : handles)
+    for (BObjectHandleC& handle : handles)
         in >> handle;
 
     return handles;

@@ -29,7 +29,8 @@ Q_SIGNALS:
     void selectObjects(const std::vector<BObjectHandle>& handle);
 
 public:
-    const std::vector<BObjectHandle>& objectRoots() const;
+    size_t objectRootCount() const;
+    BObjectHandleC objectRootAt(size_t i) const;
 
     void moveObject(BObjectHandle handle, BObjectHandle parentHandle, size_t newIndex);
 
@@ -37,14 +38,14 @@ public:
     void pasteObject();
 
     void newObject(BObjectHandle parent);
-    void copyObject(BObjectHandle handle);
+    void copyObject(BObjectHandleC handle);
     void cutObject(BObjectHandle handle);
     void pasteObject(BObjectHandle underParent);
     void duplicateObject(BObjectHandle handle);
     void deleteObject(BObjectHandle handle);
     void deleteObjectRecursive(BObjectHandle handle);
 
-    void copyObjects(const std::vector<BObjectHandle>& handles);
+    void copyObjects(const std::vector<BObjectHandleC>& handles);
     void cutObjects(const std::vector<BObjectHandle>& handles);
     void duplicateObjects(const std::vector<BObjectHandle>& handles);
     void deleteObjects(const std::vector<BObjectHandle>& handles);
@@ -58,7 +59,7 @@ private:
     void insertObjectInRoots(size_t idx, BObjectHandle handle);
     void removeObjectFromRoots(BObjectHandle handle);
 
-    size_t objectIndexInParent(BObjectHandle handle) const;
+    size_t objectIndexInParent(BObjectHandleC handle) const;
 
     void addObjectRaw(BObjectHandle handle, BObjectHandle parent);
     void insertObjectRaw(size_t idx, BObjectHandle handle, BObjectHandle parent);
@@ -75,7 +76,7 @@ private:
 private:
     BEntityPool<BObject> m_objectPool;
     std::vector<BObjectHandle> m_objectRoots;
-    std::unordered_map<BObjectHandle, size_t> m_objectRootsLut;
+    std::unordered_map<BObjectHandleC, size_t> m_objectRootsLut;
 
     std::unordered_set<BObjectHandle> m_orphanedObjects;
 };

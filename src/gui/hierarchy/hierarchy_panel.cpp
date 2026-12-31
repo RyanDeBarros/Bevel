@@ -28,19 +28,25 @@ BHierarchyTreeWidget* BHierarchyPanel::tree()
 
 void BHierarchyPanel::rebuildTree(const BDocument& document)
 {
-    std::unordered_set<BObjectHandle> expandedObjects;
+    std::unordered_set<BObjectHandleC> expandedObjects;
 
     for (int i = 0; i < m_tree->topLevelItemCount(); ++i)
         buildExpandedObjectsSet(m_tree->topLevelItem(i), expandedObjects);
 
-    std::unordered_set<BObjectHandle> selectedObjects;
+    std::unordered_set<BObjectHandleC> selectedObjects;
     for (auto* item : m_tree->selectedItems())
         selectedObjects.insert(m_tree->toHandle(item));
 
     m_tree->clear();
     m_itemLut.clear();
-    for (BObjectHandle root : document.objectRoots())
-        addObjectToTree(root, new QTreeWidgetItem(m_tree), expandedObjects, selectedObjects);
+    for (size_t i = 0; i < document.objectRootCount(); ++i)
+    {
+        addObjectToTree(
+            document.objectRootAt(i),
+            new QTreeWidgetItem(m_tree),
+            expandedObjects,
+            selectedObjects);
+    }
 }
 
 void BHierarchyPanel::syncTreeItems()
@@ -77,10 +83,10 @@ void BHierarchyPanel::selectObjects(const std::vector<BEntityHandle<BObject>>& h
 }
 
 void BHierarchyPanel::addObjectToTree(
-    BObjectHandle handle,
+    BObjectHandleC handle,
     QTreeWidgetItem* item,
-    const std::unordered_set<BObjectHandle>& expandedObjects,
-    const std::unordered_set<BEntityHandle<BObject>>& selectedObjects)
+    const std::unordered_set<BObjectHandleC>& expandedObjects,
+    const std::unordered_set<BEntityHandleC<BObject>>& selectedObjects)
 {
     auto& object = BObject::ref(handle);
 
@@ -92,13 +98,13 @@ void BHierarchyPanel::addObjectToTree(
 
     m_itemLut[handle] = item;
 
-    for (BObjectHandle child : object.children())
-        addObjectToTree(child, new QTreeWidgetItem(item), expandedObjects, selectedObjects);
+    for (size_t i = 0; i < object.childrenCount(); ++i)
+        addObjectToTree(object.childAt(i), new QTreeWidgetItem(item), expandedObjects, selectedObjects);
 }
 
 void BHierarchyPanel::buildExpandedObjectsSet(
     QTreeWidgetItem* item,
-    std::unordered_set<BObjectHandle>& expandedObjects)
+    std::unordered_set<BObjectHandleC>& expandedObjects)
 {
     if (item->isExpanded())
         expandedObjects.insert(m_tree->toHandle(item));

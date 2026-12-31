@@ -31,7 +31,7 @@ BHierarchyTreeWidget::BHierarchyTreeWidget(QWidget* parent)
         if (selectedItems().size() == 1)
             Q_EMIT copyObject(selectedHandle());
         else if (selectedItems().size() > 1)
-            Q_EMIT copyObjects(selectedHandles());
+            Q_EMIT copyObjects(selectedHandlesC());
     });
 
     auto* cutShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_X), this);
@@ -188,7 +188,7 @@ void BHierarchyTreeWidget::showMultiItemContextMenu(QPoint globalPos)
     QAction* selectedAction = menu.exec(globalPos);
 
     if (selectedAction == copyObjectsAction)
-        Q_EMIT copyObjects(selectedHandles());
+        Q_EMIT copyObjects(selectedHandlesC());
     else if (selectedAction == cutObjectsAction)
         Q_EMIT cutObjects(selectedHandles());
     else if (selectedAction == duplicateObjectsAction)
@@ -202,6 +202,16 @@ void BHierarchyTreeWidget::showMultiItemContextMenu(QPoint globalPos)
 BObjectHandle BHierarchyTreeWidget::selectedHandle() const
 {
     return toHandle(selectedItems().first());
+}
+
+std::vector<BObjectHandleC> BHierarchyTreeWidget::selectedHandlesC() const
+{
+    const auto items = selectedItems();
+    std::vector<BObjectHandleC> handles;
+    handles.reserve(items.size());
+    for (auto* item : items)
+        handles.push_back(toHandle(item));
+    return handles;
 }
 
 std::vector<BObjectHandle> BHierarchyTreeWidget::selectedHandles() const

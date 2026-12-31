@@ -55,12 +55,27 @@ BObjectType BObject::type() const
     return BObjectType::Default;
 }
 
-BObjectHandle BObject::parent() const
+BObjectHandleC BObject::parent() const
 {
     return m_parent;
 }
 
-const std::vector<BObjectHandle>& BObject::children() const
+BObjectHandle BObject::parent()
+{
+    return m_parent;
+}
+
+size_t BObject::childrenCount() const
+{
+    return m_children.size();
+}
+
+BEntityHandleC<BObject> BObject::childAt(size_t i) const
+{
+    return m_children[i];
+}
+
+const std::vector<BObjectHandle>& BObject::children()
 {
     return m_children;
 }

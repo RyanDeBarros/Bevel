@@ -27,11 +27,19 @@ private:
 };
 
 template<typename Entity>
-class BEntityHandle
+class BEntityHandleC
     : public BHandle
 {
 public:
     using BHandle::BHandle;
+};
+
+template<typename Entity>
+class BEntityHandle
+    : public BEntityHandleC<Entity>
+{
+public:
+    using BEntityHandleC<Entity>::BEntityHandleC;
 };
 
 // TODO BEntityHandleC for const handles
@@ -48,10 +56,19 @@ struct std::hash<bevel::BHandle>
 };
 
 template<typename Entity>
+struct std::hash<bevel::BEntityHandleC<Entity>>
+{
+    size_t operator()(const bevel::BEntityHandleC<Entity>& handle) const
+    {
+        return std::hash<bevel::BHandle>{}(handle);
+    }
+};
+
+template<typename Entity>
 struct std::hash<bevel::BEntityHandle<Entity>>
 {
     size_t operator()(const bevel::BEntityHandle<Entity>& handle) const
     {
-        return std::hash<bevel::BHandle>{}(handle);
+        return std::hash<bevel::BEntityHandleC<Entity>>{}(handle);
     }
 };

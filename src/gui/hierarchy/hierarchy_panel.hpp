@@ -37,14 +37,14 @@ public:
 
 private:
     void addObjectToTree(
-        BEntityHandle<BObject> handle,
+        BEntityHandleC<BObject> handle,
         QTreeWidgetItem* item,
-        const std::unordered_set<BEntityHandle<BObject>>& expandedObjects,
-        const std::unordered_set<BEntityHandle<BObject>>& selectedObjects);
+        const std::unordered_set<BEntityHandleC<BObject>>& expandedObjects,
+        const std::unordered_set<BEntityHandleC<BObject>>& selectedObjects);
 
     void buildExpandedObjectsSet(
         QTreeWidgetItem* item,
-        std::unordered_set<BEntityHandle<BObject>>& expandedObjects);
+        std::unordered_set<BEntityHandleC<BObject>>& expandedObjects);
 
     void syncTreeItem(QTreeWidgetItem* item);
 
@@ -52,7 +52,7 @@ private:
 
 private:
     BHierarchyTreeWidget* m_tree = nullptr;
-    std::unordered_map<BEntityHandle<BObject>, QTreeWidgetItem*> m_itemLut;
+    std::unordered_map<BEntityHandleC<BObject>, QTreeWidgetItem*> m_itemLut;
 };
 
 } // namespace bevel

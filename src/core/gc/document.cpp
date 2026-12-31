@@ -21,9 +21,14 @@ BDocument::BDocument(QObject* parent)
 {
 }
 
-const std::vector<BObjectHandle>& BDocument::objectRoots() const
+size_t BDocument::objectRootCount() const
 {
-    return m_objectRoots;
+    return m_objectRoots.size();
+}
+
+BObjectHandleC BDocument::objectRootAt(size_t i) const
+{
+    return m_objectRoots[i];
 }
 
 void BDocument::moveObject(BObjectHandle handle, BObjectHandle parentHandle, size_t newIndex)
@@ -56,14 +61,14 @@ void BDocument::newObject(BObjectHandle parent)
     }
 }
 
-void BDocument::copyObject(BObjectHandle handle)
+void BDocument::copyObject(BObjectHandleC handle)
 {
     copyObjects({ handle });
 }
 
 void BDocument::cutObject(BObjectHandle handle)
 {
-    BClipboard::copyObjectList({ handle });
+    BClipboard::copyObjectList(std::vector{ handle });
 
     clearOrphans();
     detachObjectRecursiveRaw(handle);
@@ -74,20 +79,23 @@ void BDocument::cutObject(BObjectHandle handle)
 
 void BDocument::pasteObject(BObjectHandle underParent)
 {
-    std::vector<BObjectHandle> handles;
+    std::vector<BObjectHandleC> handles;
     if (auto h = BClipboard::pasteObjectList())
         handles = std::move(*h);
     else
         return;
 
-    for (auto it = handles.begin(); it != handles.end(); ++it)
+    std::vector<BObjectHandle> pastedHandles;
+    pastedHandles.reserve(handles.size());
+    for (BObjectHandleC handle : handles)
     {
-        *it = BObject::ref(*it).clone(m_objectPool);
-        addObjectRaw(*it, underParent);
+        BObjectHandle pastedHandle = BObject::ref(handle).clone(m_objectPool);
+        pastedHandles.push_back(pastedHandle);
+        addObjectRaw(pastedHandle, underParent);
     }
 
     Q_EMIT hierarchyChanged(*this);
-    Q_EMIT selectObjects(handles);
+    Q_EMIT selectObjects(pastedHandles);
 }
 
 void BDocument::duplicateObject(BObjectHandle handle)
@@ -111,11 +119,11 @@ void BDocument::deleteObjectRecursive(BObjectHandle handle)
     Q_EMIT hierarchyChanged(*this);
 }
 
-void BDocument::copyObjects(const std::vector<BObjectHandle>& handles)
+void BDocument::copyObjects(const std::vector<BObjectHandleC>& handles)
 {
-    std::vector<BObjectHandle> copies;
+    std::vector<BObjectHandleC> copies;
     copies.reserve(handles.size());
-    for (BObjectHandle handle : handles)
+    for (BObjectHandleC handle : handles)
     {
         BObjectHandle clone = BObject::ref(handle).clone(m_objectPool);
         m_orphanedObjects.insert(clone);
@@ -249,7 +257,7 @@ void BDocument::removeObjectFromRoots(BObjectHandle handle)
         --m_objectRootsLut[*it];
 }
 
-size_t BDocument::objectIndexInParent(BObjectHandle handle) const
+size_t BDocument::objectIndexInParent(BObjectHandleC handle) const
 {
     auto it = m_objectRootsLut.find(handle);
     return it == m_objectRootsLut.end() ? BObject::ref(handle).siblingPosition() : it->second;

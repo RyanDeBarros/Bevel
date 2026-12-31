@@ -24,14 +24,14 @@ Q_SIGNALS:
     void pasteObject();
     
     void newObject(BEntityHandle<BObject> parent);
-    void copyObject(BEntityHandle<BObject> handle);
+    void copyObject(BEntityHandleC<BObject> handle);
     void cutObject(BEntityHandle<BObject> handle);
-    void pasteObject(BEntityHandle<BObject> handle);
+    void pasteObject(BEntityHandle<BObject> underParent);
     void duplicateObject(BEntityHandle<BObject> handle);
     void deleteObject(BEntityHandle<BObject> handle);
     void deleteObjectRecursive(BEntityHandle<BObject> handle);
 
-    void copyObjects(const std::vector<BEntityHandle<BObject>>& handles);
+    void copyObjects(const std::vector<BEntityHandleC<BObject>>& handles);
     void cutObjects(const std::vector<BEntityHandle<BObject>>& handles);
     void duplicateObjects(const std::vector<BEntityHandle<BObject>>& handles);
     void deleteObjects(const std::vector<BEntityHandle<BObject>>& handles);
@@ -50,6 +50,7 @@ private:
     void showMultiItemContextMenu(QPoint pos);
 
     BEntityHandle<BObject> selectedHandle() const;
+    std::vector<BEntityHandleC<BObject>> selectedHandlesC() const;
     std::vector<BEntityHandle<BObject>> selectedHandles() const;
 
 public:
