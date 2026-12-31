@@ -1,9 +1,10 @@
 #pragma once
 
+#include "core/file_kind.hpp"
+
 #include "core/objects/object.hpp"
 
-#include "core/entity_pool.hpp"
-#include "core/file_kind.hpp"
+#include "core/gc/entity_pool.hpp"
 
 #include <QObject>
 

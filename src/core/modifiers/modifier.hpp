@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/entity.hpp"
+#include "core/gc/entity.hpp"
 
 namespace bevel
 {

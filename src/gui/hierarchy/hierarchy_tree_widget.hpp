@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/handle.hpp"
+#include "core/gc/handle.hpp"
 
 #include <QTreeWidget>
 

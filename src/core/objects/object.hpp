@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/entity_pool.hpp"
+#include "core/gc/entity_pool.hpp"
 
 #include "core/math/affine_transform.hpp"
 

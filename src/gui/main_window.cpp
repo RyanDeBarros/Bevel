@@ -1,7 +1,5 @@
 #include "gui/main_window.hpp"
 
-#include "core/document.hpp"
-
 #include "gui/viewport/viewport_panel.hpp"
 #include "gui/viewport/viewport.hpp"
 
@@ -9,6 +7,8 @@
 #include "gui/hierarchy/hierarchy_tree_widget.hpp"
 
 #include "gui/inspector/inspector_panel.hpp"
+
+#include "core/gc/document.hpp"
 
 #include "util/gui_state.hpp"
 

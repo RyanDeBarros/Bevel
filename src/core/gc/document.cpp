@@ -1,4 +1,4 @@
-#include "core/document.hpp"
+#include "core/gc/document.hpp"
 
 #include "core/clipboard.hpp"
 

@@ -2,7 +2,7 @@
 
 #include "gui/hierarchy/hierarchy_tree_widget.hpp"
 
-#include "core/document.hpp"
+#include "core/gc/document.hpp"
 
 #include "core/objects/object_type.hpp"
 

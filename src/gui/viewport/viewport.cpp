@@ -1,7 +1,8 @@
 #include "gui/viewport/viewport.hpp"
 
-#include "core/document.hpp"
 #include "core/render_context.hpp"
+
+#include "core/gc/document.hpp"
 
 #include <QMouseEvent>
 #include <QWheelEvent>
