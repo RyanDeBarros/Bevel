@@ -58,7 +58,7 @@ void BDocument::newObject(BObjectHandle parent)
 
 void BDocument::copyObject(BObjectHandle handle)
 {
-    BClipboard::copyObjectList({ handle });
+    copyObjects({ handle });
 }
 
 void BDocument::cutObject(BObjectHandle handle)
@@ -80,14 +80,10 @@ void BDocument::pasteObject(BObjectHandle underParent)
     else
         return;
 
-    for (BObjectHandle handle : handles)
+    for (auto it = handles.begin(); it != handles.end(); ++it)
     {
-        if (isOrphan(handle))
-            m_orphanedObjects.erase(handle);
-        else
-            handle = BObject::ref(handle).clone(m_objectPool);
-
-        addObjectRaw(handle, underParent);
+        *it = BObject::ref(*it).clone(m_objectPool);
+        addObjectRaw(*it, underParent);
     }
 
     Q_EMIT hierarchyChanged(*this);
@@ -115,12 +111,21 @@ void BDocument::deleteObjectRecursive(BObjectHandle handle)
     Q_EMIT hierarchyChanged(*this);
 }
 
-void BDocument::copyObjects(std::vector<BObjectHandle>& handles)
+void BDocument::copyObjects(const std::vector<BObjectHandle>& handles)
 {
-    BClipboard::copyObjectList(handles);
+    std::vector<BObjectHandle> copies;
+    copies.reserve(handles.size());
+    for (BObjectHandle handle : handles)
+    {
+        BObjectHandle clone = BObject::ref(handle).clone(m_objectPool);
+        m_orphanedObjects.insert(clone);
+        copies.push_back(clone);
+    }
+
+    BClipboard::copyObjectList(copies);
 }
 
-void BDocument::cutObjects(std::vector<BObjectHandle>& handles)
+void BDocument::cutObjects(const std::vector<BObjectHandle>& handles)
 {
     BClipboard::copyObjectList(handles);
 
@@ -135,7 +140,7 @@ void BDocument::cutObjects(std::vector<BObjectHandle>& handles)
     Q_EMIT hierarchyChanged(*this);
 }
 
-void BDocument::duplicateObjects(std::vector<BObjectHandle>& handles)
+void BDocument::duplicateObjects(const std::vector<BObjectHandle>& handles)
 {
     std::vector<BObjectHandle> clonedHandles;
     clonedHandles.reserve(handles.size());
@@ -152,7 +157,7 @@ void BDocument::duplicateObjects(std::vector<BObjectHandle>& handles)
     Q_EMIT selectObjects(clonedHandles);
 }
 
-void BDocument::deleteObjects(std::vector<BObjectHandle>& handles)
+void BDocument::deleteObjects(const std::vector<BObjectHandle>& handles)
 {
     for (BObjectHandle handle : handles)
     {
@@ -163,7 +168,7 @@ void BDocument::deleteObjects(std::vector<BObjectHandle>& handles)
     Q_EMIT hierarchyChanged(*this);
 }
 
-void BDocument::deleteObjectsRecursive(std::vector<BObjectHandle>& handles)
+void BDocument::deleteObjectsRecursive(const std::vector<BObjectHandle>& handles)
 {
     for (BObjectHandle handle : handles)
     {
@@ -250,11 +255,6 @@ size_t BDocument::objectIndexInParent(BObjectHandle handle) const
     return it == m_objectRootsLut.end() ? BObject::ref(handle).siblingPosition() : it->second;
 }
 
-bool BDocument::isOrphan(BObjectHandle handle) const
-{
-    return !BObject::exists(BObject::ref(handle).parent()) && !m_objectRootsLut.contains(handle);
-}
-
 void BDocument::addObjectRaw(BObjectHandle handle, BObjectHandle parent)
 {
     if (BObject* newParent = BObject::ptr(parent))
@@ -284,7 +284,10 @@ void BDocument::detachObjectRaw(BObjectHandle handle)
     else
     {
         for (BObjectHandle child : object.children())
+        {
+            BObject::ref(child).unparent();
             insertObjectInRoots(idx++, child);
+        }
     }
 
     detachObjectRecursiveRaw(handle);

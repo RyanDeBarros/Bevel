@@ -51,13 +51,7 @@ void BHierarchyPanel::syncTreeItems()
 
 void BHierarchyPanel::selectObject(BEntityHandle<BObject> handle)
 {
-    if (auto it = m_itemLut.find(handle); it != m_itemLut.end())
-    {
-        m_tree->clearSelection();
-        it->second->setExpanded(true);
-        it->second->setSelected(true);
-        Q_EMIT objectSelected(handle);
-    }
+    selectObjects({ handle });
 }
 
 void BHierarchyPanel::selectObjects(const std::vector<BEntityHandle<BObject>>& handles)
@@ -68,6 +62,13 @@ void BHierarchyPanel::selectObjects(const std::vector<BEntityHandle<BObject>>& h
     {
         if (auto it = m_itemLut.find(handle); it != m_itemLut.end())
         {
+            QTreeWidgetItem* expand = it->second;
+            while (expand)
+            {
+                expand->setExpanded(true);
+                expand = expand->parent();
+            }
+
             it->second->setExpanded(true);
             it->second->setSelected(true);
             Q_EMIT objectSelected(handle);

@@ -25,7 +25,7 @@ public:
 Q_SIGNALS:
     void hierarchyChanged(const BDocument&);
     void selectObject(BObjectHandle handle);
-    void selectObjects(std::vector<BObjectHandle>& handle);
+    void selectObjects(const std::vector<BObjectHandle>& handle);
 
 public:
     const std::vector<BObjectHandle>& objectRoots() const;
@@ -43,11 +43,11 @@ public:
     void deleteObject(BObjectHandle handle);
     void deleteObjectRecursive(BObjectHandle handle);
 
-    void copyObjects(std::vector<BObjectHandle>& handles);
-    void cutObjects(std::vector<BObjectHandle>& handles);
-    void duplicateObjects(std::vector<BObjectHandle>& handles);
-    void deleteObjects(std::vector<BObjectHandle>& handles);
-    void deleteObjectsRecursive(std::vector<BObjectHandle>& handles);
+    void copyObjects(const std::vector<BObjectHandle>& handles);
+    void cutObjects(const std::vector<BObjectHandle>& handles);
+    void duplicateObjects(const std::vector<BObjectHandle>& handles);
+    void deleteObjects(const std::vector<BObjectHandle>& handles);
+    void deleteObjectsRecursive(const std::vector<BObjectHandle>& handles);
 
     void fileDropped(const BFileKind kind, const QString& file);
     void paint(BRenderContext& ctx) const;
@@ -58,7 +58,6 @@ private:
     void removeObjectFromRoots(BObjectHandle handle);
 
     size_t objectIndexInParent(BObjectHandle handle) const;
-    bool isOrphan(BObjectHandle handle) const;
 
     void addObjectRaw(BObjectHandle handle, BObjectHandle parent);
     void insertObjectRaw(size_t idx, BObjectHandle handle, BObjectHandle parent);

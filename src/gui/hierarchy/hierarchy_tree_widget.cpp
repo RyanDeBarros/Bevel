@@ -6,6 +6,7 @@
 
 #include <QDropEvent>
 #include <QMenu>
+#include <QShortcut>
 
 namespace bevel
 {
@@ -24,9 +25,57 @@ BHierarchyTreeWidget::BHierarchyTreeWidget(QWidget* parent)
     setDropIndicatorShown(true);
     setDragDropMode(QTreeWidget::InternalMove);
     setDefaultDropAction(Qt::MoveAction);
+
+    auto* copyShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_C), this);
+    connect(copyShortcut, &QShortcut::activated, this, [this]() {
+        if (selectedItems().size() == 1)
+            Q_EMIT copyObject(selectedHandle());
+        else if (selectedItems().size() > 1)
+            Q_EMIT copyObjects(selectedHandles());
+    });
+
+    auto* cutShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_X), this);
+    connect(cutShortcut, &QShortcut::activated, this, [this]() {
+        if (selectedItems().size() == 1)
+            Q_EMIT cutObject(selectedHandle());
+        else if (selectedItems().size() > 1)
+            Q_EMIT cutObjects(selectedHandles());
+    });
+
+    auto* pasteShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_V), this);
+    connect(pasteShortcut, &QShortcut::activated, this, [this]() {
+        if (selectedItems().empty())
+            Q_EMIT pasteObject();
+        else
+            Q_EMIT pasteObject(selectedHandle());
+    });
+
+    auto* duplicateShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_D), this);
+    connect(duplicateShortcut, &QShortcut::activated, this, [this]() {
+        if (selectedItems().size() == 1)
+            Q_EMIT duplicateObject(selectedHandle());
+        else if (selectedItems().size() > 1)
+            Q_EMIT duplicateObjects(selectedHandles());
+    });
+
+    auto* deleteShortcut = new QShortcut(QKeySequence(Qt::Key_Delete), this);
+    connect(deleteShortcut, &QShortcut::activated, this, [this]() {
+        if (selectedItems().size() == 1)
+            Q_EMIT deleteObject(selectedHandle());
+        else if (selectedItems().size() > 1)
+            Q_EMIT deleteObjects(selectedHandles());
+    });
+
+    auto* deleteRecursiveShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Delete), this);
+    connect(deleteRecursiveShortcut, &QShortcut::activated, this, [this]() {
+        if (selectedItems().size() == 1)
+            Q_EMIT deleteObjectRecursive(selectedHandle());
+        else if (selectedItems().size() > 1)
+            Q_EMIT deleteObjectsRecursive(selectedHandles());
+    });
 }
 
-BObjectHandle BHierarchyTreeWidget::toHandle(QTreeWidgetItem* item)
+BObjectHandle BHierarchyTreeWidget::toHandle(QTreeWidgetItem* item) const
 {
     return item ? item->data(0, s_objectRole).value<BObjectHandle>() : BObjectHandle{};
 }
@@ -71,7 +120,7 @@ void BHierarchyTreeWidget::contextMenuEvent(QContextMenuEvent* event)
         if (selectedItems().size() > 1)
             showMultiItemContextMenu(globalPos);
         else
-            showItemContextMenu(globalPos, item);
+            showItemContextMenu(globalPos);
     }
     else
         showTreeContextMenu(globalPos);
@@ -93,7 +142,7 @@ void BHierarchyTreeWidget::showTreeContextMenu(QPoint globalPos)
         Q_EMIT pasteObject();
 }
 
-void BHierarchyTreeWidget::showItemContextMenu(QPoint globalPos, QTreeWidgetItem* item)
+void BHierarchyTreeWidget::showItemContextMenu(QPoint globalPos)
 {
     QMenu menu(this);
 
@@ -110,19 +159,19 @@ void BHierarchyTreeWidget::showItemContextMenu(QPoint globalPos, QTreeWidgetItem
     QAction* selectedAction = menu.exec(globalPos);
 
     if (selectedAction == newObjectAction)
-        Q_EMIT newObject(toHandle(item));
+        Q_EMIT newObject(selectedHandle());
     else if (selectedAction == copyObjectAction)
-        Q_EMIT copyObject(toHandle(item));
+        Q_EMIT copyObject(selectedHandle());
     else if (selectedAction == cutObjectAction)
-        Q_EMIT cutObject(toHandle(item));
+        Q_EMIT cutObject(selectedHandle());
     else if (selectedAction == pasteObjectAction)
-        Q_EMIT pasteObject(toHandle(item));
+        Q_EMIT pasteObject(selectedHandle());
     else if (selectedAction == duplicateObjectAction)
-        Q_EMIT duplicateObject(toHandle(item));
+        Q_EMIT duplicateObject(selectedHandle());
     else if (selectedAction == deleteObjectAction)
-        Q_EMIT deleteObject(toHandle(item));
+        Q_EMIT deleteObject(selectedHandle());
     else if (selectedAction == deleteObjectRecursiveAction)
-        Q_EMIT deleteObjectRecursive(toHandle(item));
+        Q_EMIT deleteObjectRecursive(selectedHandle());
 }
 
 void BHierarchyTreeWidget::showMultiItemContextMenu(QPoint globalPos)
@@ -138,22 +187,31 @@ void BHierarchyTreeWidget::showMultiItemContextMenu(QPoint globalPos)
 
     QAction* selectedAction = menu.exec(globalPos);
 
+    if (selectedAction == copyObjectsAction)
+        Q_EMIT copyObjects(selectedHandles());
+    else if (selectedAction == cutObjectsAction)
+        Q_EMIT cutObjects(selectedHandles());
+    else if (selectedAction == duplicateObjectsAction)
+        Q_EMIT duplicateObjects(selectedHandles());
+    else if (selectedAction == deleteObjectsAction)
+        Q_EMIT deleteObjects(selectedHandles());
+    else if (selectedAction == deleteObjectsRecursiveAction)
+        Q_EMIT deleteObjectsRecursive(selectedHandles());
+}
+
+BObjectHandle BHierarchyTreeWidget::selectedHandle() const
+{
+    return toHandle(selectedItems().first());
+}
+
+std::vector<BObjectHandle> BHierarchyTreeWidget::selectedHandles() const
+{
     const auto items = selectedItems();
     std::vector<BObjectHandle> handles;
     handles.reserve(items.size());
     for (auto* item : items)
         handles.push_back(toHandle(item));
-
-    if (selectedAction == copyObjectsAction)
-        Q_EMIT copyObjects(handles);
-    else if (selectedAction == cutObjectsAction)
-        Q_EMIT cutObjects(handles);
-    else if (selectedAction == duplicateObjectsAction)
-        Q_EMIT duplicateObjects(handles);
-    else if (selectedAction == deleteObjectsAction)
-        Q_EMIT deleteObjects(handles);
-    else if (selectedAction == deleteObjectsRecursiveAction)
-        Q_EMIT deleteObjectsRecursive(handles);
+    return handles;
 }
 
 } // namespace bevel
