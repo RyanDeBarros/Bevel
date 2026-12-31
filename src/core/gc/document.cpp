@@ -21,12 +21,22 @@ BDocument::BDocument(QObject* parent)
 {
 }
 
+const std::vector<BObjectHandle>& BDocument::objectRoots()
+{
+    return m_objectRoots;
+}
+
 size_t BDocument::objectRootCount() const
 {
     return m_objectRoots.size();
 }
 
 BObjectHandleC BDocument::objectRootAt(size_t i) const
+{
+    return m_objectRoots[i];
+}
+
+BObjectHandle BDocument::objectRootAt(size_t i)
 {
     return m_objectRoots[i];
 }
@@ -224,12 +234,6 @@ void BDocument::fileDropped(const BFileKind kind, const QString& file)
         break;
     }
     }
-}
-
-void BDocument::paint(BRenderContext& ctx) const
-{
-    for (BObjectHandle root : m_objectRoots)
-        BObject::ref(root).paint(ctx);
 }
 
 void BDocument::addObjectToRoots(BObjectHandle handle)

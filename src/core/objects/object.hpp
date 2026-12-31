@@ -23,7 +23,7 @@ public:
     virtual ~BObject() = default;
 
     BEntityHandle<BObject> clone(BEntityPool<BObject>& pool) const;
-    void paint(BRenderContext& ctx);
+    void paint(BRenderContext& ctx) const;
 
     const BAffineTransform& transform() const;
     BAffineTransform& transform();
@@ -37,6 +37,7 @@ public:
     BEntityHandle<BObject> parent();
     size_t childrenCount() const;
     BEntityHandleC<BObject> childAt(size_t i) const;
+    BEntityHandle<BObject> childAt(size_t i);
     const std::vector<BEntityHandle<BObject>>& children();
     size_t siblingPosition() const;
 
@@ -47,7 +48,7 @@ public:
 
 protected:
     virtual BEntityHandle<BObject> cloneImpl(BEntityPool<BObject>& pool) const;
-    virtual void paintImpl(BRenderContext& ctx);
+    virtual void paintImpl(BRenderContext& ctx) const;
     virtual QString nameImpl() const;
 
 private:

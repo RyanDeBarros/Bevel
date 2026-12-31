@@ -10,7 +10,7 @@ class BMedia
 public:
     virtual ~BMedia() = default;
 
-    virtual void paint(BRenderContext& ctx) = 0;
+    virtual void paint(BRenderContext& ctx) const = 0;
 };
 
 } // namespace bevel

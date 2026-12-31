@@ -26,7 +26,7 @@ BObjectHandle BSvgObject::cloneImpl(BEntityPool<BObject>& pool) const
     return handle;
 }
 
-void BSvgObject::paintImpl(BRenderContext& ctx)
+void BSvgObject::paintImpl(BRenderContext& ctx) const
 {
     m_media.paint(ctx);
 }

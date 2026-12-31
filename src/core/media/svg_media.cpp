@@ -5,7 +5,7 @@
 namespace bevel
 {
 
-void BSvgMedia::paint(BRenderContext& ctx)
+void BSvgMedia::paint(BRenderContext& ctx) const
 {
     if (m_graphic.isValid())
         ctx.drawSvg(m_graphic, m_graphic.viewBoxF());

@@ -11,13 +11,13 @@ class BSvgMedia
     : public BMedia
 {
 public:
-    void paint(BRenderContext& ctx) override;
+    void paint(BRenderContext& ctx) const override;
 
     bool load(const QString& file);
     QString filename() const;
 
 private:
-    QSvgRenderer m_graphic;
+    mutable QSvgRenderer m_graphic;
     QString m_filename;
 };
 

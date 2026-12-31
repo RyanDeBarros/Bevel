@@ -30,7 +30,7 @@ BHierarchyTreeWidget::BHierarchyTreeWidget(QWidget* parent)
     auto* copyShortcut = new QShortcut(Qt::CTRL | Qt::Key_C, this);
     connect(copyShortcut, &QShortcut::activated, this, [this]() {
         if (selectedItems().size() == 1)
-            Q_EMIT copyObject(selectedHandle());
+            Q_EMIT copyObject(selectedHandleC());
         else if (selectedItems().size() > 1)
             Q_EMIT copyObjects(selectedHandlesC());
     });
@@ -76,9 +76,19 @@ BHierarchyTreeWidget::BHierarchyTreeWidget(QWidget* parent)
     });
 }
 
-BObjectHandle BHierarchyTreeWidget::toHandle(QTreeWidgetItem* item) const
+BObjectHandleC BHierarchyTreeWidget::toHandle(QTreeWidgetItem* item) const
 {
-    return item ? item->data(0, s_objectRole).value<BObjectHandle>() : BObjectHandle{};
+    return toHandleImpl(item);
+}
+
+BObjectHandle BHierarchyTreeWidget::toHandle(QTreeWidgetItem* item)
+{
+    return toHandleImpl(item);
+}
+
+void BHierarchyTreeWidget::setHandle(QTreeWidgetItem* item, BEntityHandle<BObject> handle)
+{
+    item->setData(0, s_objectRole, QVariant::fromValue(handle));
 }
 
 void BHierarchyTreeWidget::dropEvent(QDropEvent* event)
@@ -226,7 +236,12 @@ void BHierarchyTreeWidget::showMultiItemContextMenu(QPoint globalPos)
         Q_EMIT deleteObjectsRecursive(selectedHandles());
 }
 
-BObjectHandle BHierarchyTreeWidget::selectedHandle() const
+BObjectHandleC BHierarchyTreeWidget::selectedHandleC() const
+{
+    return toHandle(selectedItems().first());
+}
+
+BObjectHandle BHierarchyTreeWidget::selectedHandle()
 {
     return toHandle(selectedItems().first());
 }
@@ -241,7 +256,7 @@ std::vector<BObjectHandleC> BHierarchyTreeWidget::selectedHandlesC() const
     return handles;
 }
 
-std::vector<BObjectHandle> BHierarchyTreeWidget::selectedHandles() const
+std::vector<BObjectHandle> BHierarchyTreeWidget::selectedHandles()
 {
     const auto items = selectedItems();
     std::vector<BObjectHandle> handles;
@@ -249,6 +264,11 @@ std::vector<BObjectHandle> BHierarchyTreeWidget::selectedHandles() const
     for (auto* item : items)
         handles.push_back(toHandle(item));
     return handles;
+}
+
+BObjectHandle BHierarchyTreeWidget::toHandleImpl(QTreeWidgetItem* item)
+{
+    return item ? item->data(0, s_objectRole).value<BObjectHandle>() : BObjectHandle{};
 }
 
 } // namespace bevel

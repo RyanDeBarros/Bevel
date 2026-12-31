@@ -26,7 +26,7 @@ BHierarchyTreeWidget* BHierarchyPanel::tree()
     return m_tree;
 }
 
-void BHierarchyPanel::rebuildTree(const BDocument& document)
+void BHierarchyPanel::rebuildTree(BDocument& document)
 {
     std::unordered_set<BObjectHandleC> expandedObjects;
 
@@ -39,14 +39,8 @@ void BHierarchyPanel::rebuildTree(const BDocument& document)
 
     m_tree->clear();
     m_itemLut.clear();
-    for (size_t i = 0; i < document.objectRootCount(); ++i)
-    {
-        addObjectToTree(
-            document.objectRootAt(i),
-            new QTreeWidgetItem(m_tree),
-            expandedObjects,
-            selectedObjects);
-    }
+    for (BObjectHandle root : document.objectRoots())
+        addObjectToTree(root, new QTreeWidgetItem(m_tree), expandedObjects, selectedObjects);
 }
 
 void BHierarchyPanel::syncTreeItems()
@@ -83,7 +77,7 @@ void BHierarchyPanel::selectObjects(const std::vector<BEntityHandle<BObject>>& h
 }
 
 void BHierarchyPanel::addObjectToTree(
-    BObjectHandleC handle,
+    BObjectHandle handle,
     QTreeWidgetItem* item,
     const std::unordered_set<BObjectHandleC>& expandedObjects,
     const std::unordered_set<BEntityHandleC<BObject>>& selectedObjects)
@@ -92,14 +86,14 @@ void BHierarchyPanel::addObjectToTree(
 
     item->setText(0, object.name());
     item->setIcon(0, objectTypeIcon(object.type()));
-    item->setData(0, m_tree->s_objectRole, QVariant::fromValue(handle));
+    m_tree->setHandle(item, handle);
     item->setExpanded(expandedObjects.contains(handle));
     item->setSelected(selectedObjects.contains(handle));
 
     m_itemLut[handle] = item;
 
-    for (size_t i = 0; i < object.childrenCount(); ++i)
-        addObjectToTree(object.childAt(i), new QTreeWidgetItem(item), expandedObjects, selectedObjects);
+    for (BObjectHandle child : object.children())
+        addObjectToTree(child, new QTreeWidgetItem(item), expandedObjects, selectedObjects);
 }
 
 void BHierarchyPanel::buildExpandedObjectsSet(

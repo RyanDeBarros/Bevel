@@ -26,7 +26,7 @@ BObjectHandle BImageObject::cloneImpl(BEntityPool<BObject>& pool) const
     return handle;
 }
 
-void BImageObject::paintImpl(BRenderContext& ctx)
+void BImageObject::paintImpl(BRenderContext& ctx) const
 {
     m_media.paint(ctx);
 }

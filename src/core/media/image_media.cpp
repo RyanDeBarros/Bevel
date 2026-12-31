@@ -5,7 +5,7 @@
 namespace bevel
 {
 
-void BImageMedia::paint(BRenderContext& ctx)
+void BImageMedia::paint(BRenderContext& ctx) const
 {
     if (!m_image.isNull())
         ctx.drawImage(m_image, m_pivot);

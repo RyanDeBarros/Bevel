@@ -24,13 +24,15 @@ public:
     explicit BDocument(QObject* parent = nullptr);
 
 Q_SIGNALS:
-    void hierarchyChanged(const BDocument&);
+    void hierarchyChanged(BDocument&);
     void selectObject(BObjectHandle handle);
     void selectObjects(const std::vector<BObjectHandle>& handle);
 
 public:
+    const std::vector<BObjectHandle>& objectRoots();
     size_t objectRootCount() const;
     BObjectHandleC objectRootAt(size_t i) const;
+    BObjectHandle objectRootAt(size_t i);
 
     void moveObject(BObjectHandle handle, BObjectHandle parentHandle, size_t newIndex);
 
@@ -52,7 +54,6 @@ public:
     void deleteObjectsRecursive(const std::vector<BObjectHandle>& handles);
 
     void fileDropped(const BFileKind kind, const QString& file);
-    void paint(BRenderContext& ctx) const;
 
 private:
     void addObjectToRoots(BObjectHandle handle);

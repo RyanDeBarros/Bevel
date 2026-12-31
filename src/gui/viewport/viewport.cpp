@@ -33,7 +33,9 @@ void BViewport::paintEvent(QPaintEvent* event)
     {
         BRenderContext ctx(*this);
         ctx.applyTransform(m_camera.transform());
-        m_document->paint(ctx);
+
+        for (size_t i = 0; i < m_document->objectRootCount(); ++i)
+            BObject::ref(m_document->objectRootAt(i)).paint(ctx);
     }
 }
 

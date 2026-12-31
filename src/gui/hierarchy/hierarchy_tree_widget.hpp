@@ -38,7 +38,9 @@ Q_SIGNALS:
     void deleteObjectsRecursive(const std::vector<BEntityHandle<BObject>>& handles);
 
 public:
-    BEntityHandle<BObject> toHandle(QTreeWidgetItem* item) const;
+    BEntityHandleC<BObject> toHandle(QTreeWidgetItem* item) const;
+    BEntityHandle<BObject> toHandle(QTreeWidgetItem* item);
+    void setHandle(QTreeWidgetItem* item, BEntityHandle<BObject> handle);
 
 protected:
     void dropEvent(QDropEvent* event) override;
@@ -49,11 +51,14 @@ private:
     void showItemContextMenu(QPoint pos);
     void showMultiItemContextMenu(QPoint pos);
 
-    BEntityHandle<BObject> selectedHandle() const;
+    BEntityHandleC<BObject> selectedHandleC() const;
+    BEntityHandle<BObject> selectedHandle();
     std::vector<BEntityHandleC<BObject>> selectedHandlesC() const;
-    std::vector<BEntityHandle<BObject>> selectedHandles() const;
+    std::vector<BEntityHandle<BObject>> selectedHandles();
+    
+    static BEntityHandle<BObject> toHandleImpl(QTreeWidgetItem* item);
 
-public:
+private:
     static const Qt::ItemDataRole s_objectRole;
 };
 

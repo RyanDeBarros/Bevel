@@ -18,7 +18,7 @@ BObjectHandle BObject::clone(BEntityPool<BObject>& pool) const
     return cloned;
 }
 
-void BObject::paint(BRenderContext& ctx)
+void BObject::paint(BRenderContext& ctx) const
 {
     BRenderTransaction _(ctx);
 
@@ -71,6 +71,11 @@ size_t BObject::childrenCount() const
 }
 
 BEntityHandleC<BObject> BObject::childAt(size_t i) const
+{
+    return m_children[i];
+}
+
+BEntityHandle<BObject> BObject::childAt(size_t i)
 {
     return m_children[i];
 }
@@ -150,7 +155,7 @@ BObjectHandle BObject::cloneImpl(BEntityPool<BObject>& pool) const
     return pool.add<BObject>().first;
 }
 
-void BObject::paintImpl(BRenderContext&)
+void BObject::paintImpl(BRenderContext&) const
 {
 }
 

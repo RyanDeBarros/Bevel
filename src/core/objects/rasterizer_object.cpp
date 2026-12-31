@@ -16,7 +16,7 @@ BObjectHandle BRasterizerObject::cloneImpl(BEntityPool<BObject>& pool) const
     return pool.add<BRasterizerObject>().first;
 }
 
-void BRasterizerObject::paintImpl(BRenderContext& ctx)
+void BRasterizerObject::paintImpl(BRenderContext& ctx) const
 {
     // TODO
 }

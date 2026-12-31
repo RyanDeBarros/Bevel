@@ -14,8 +14,8 @@ public:
     BObjectType type() const override;
 
 protected:
-    BObjectHandle cloneImpl(BEntityPool<BObject>& pool) const;
-    void paintImpl(BRenderContext& ctx) override;
+    BObjectHandle cloneImpl(BEntityPool<BObject>& pool) const override;
+    void paintImpl(BRenderContext& ctx) const override;
 };
 
 } // namespace bevel

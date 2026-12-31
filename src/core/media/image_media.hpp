@@ -13,7 +13,7 @@ class BImageMedia
     : public BMedia
 {
 public:
-    void paint(BRenderContext& ctx) override;
+    void paint(BRenderContext& ctx) const override;
 
     bool load(const QString& file);
     QString filename() const;
