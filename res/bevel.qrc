@@ -15,11 +15,13 @@
     <qresource prefix="/icons">
         <file alias="icons">icons/icons.json</file>
         
+        <file alias="collapse_all">icons/collapse_all.svg</file>
         <file alias="copy">icons/copy.svg</file>
         <file alias="cut">icons/cut.svg</file>
         <file alias="delete">icons/delete.svg</file>
         <file alias="delete_recursive">icons/delete_recursive.svg</file>
         <file alias="duplicate">icons/duplicate.svg</file>
+        <file alias="expand_all">icons/expand_all.svg</file>
         <file alias="lock">icons/lock.svg</file>
         <file alias="lock_open">icons/lock_open.svg</file>
         <file alias="new">icons/new.svg</file>

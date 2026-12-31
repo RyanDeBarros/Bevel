@@ -55,6 +55,11 @@
         }
     },
 
+    "Hierarchy": {
+        "CollapseAll": "Collapse all",
+        "ExpandAll": "Expand all"
+    },
+
     "Inspector": {
         "ObjectInfoTab": "Object info",
         "LockObject": "Lock object in panel",

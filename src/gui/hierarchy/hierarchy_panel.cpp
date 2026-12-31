@@ -6,6 +6,10 @@
 
 #include "core/objects/object_type.hpp"
 
+#include <generated/icons.hpp>
+#include <generated/strings.hpp>
+
+#include <QToolButton>
 #include <QVBoxLayout>
 
 namespace bevel
@@ -16,8 +20,25 @@ BHierarchyPanel::BHierarchyPanel(QWidget* parent)
 {
     auto* layout = new QVBoxLayout(this);
 
+    auto* controlsLayout = new QHBoxLayout();
+    layout->addLayout(controlsLayout);
+
+    auto* expandAll = new QToolButton();
+    expandAll->setIcon(icons::load(icons::ExpandAll));
+    expandAll->setToolTip(str::load(str::Hierarchy::ExpandAll));
+    controlsLayout->addWidget(expandAll);
+
+    auto* collapseAll = new QToolButton();
+    collapseAll->setIcon(icons::load(icons::CollapseAll));
+    collapseAll->setToolTip(str::load(str::Hierarchy::CollapseAll));
+    controlsLayout->addWidget(collapseAll);
+
+    controlsLayout->addStretch();
+
     m_tree = new BHierarchyTreeWidget();
     connect(m_tree, &QTreeWidget::itemDoubleClicked, this, &BHierarchyPanel::treeDoubleClicked);
+    connect(expandAll, &QToolButton::pressed, m_tree, &QTreeWidget::expandAll);
+    connect(collapseAll, &QToolButton::pressed, m_tree, &QTreeWidget::collapseAll);
     layout->addWidget(m_tree, 1);
 }
 
