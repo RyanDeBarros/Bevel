@@ -8,6 +8,7 @@ set(COLORS_CPP "${GENERATED_FOLDER}/color_decl.cpp")
 set(SHEETS_CPP "${GENERATED_FOLDER}/sheet_decl.cpp")
 set(ICONS_CPP "${GENERATED_FOLDER}/icon_decl.cpp")
 set(GUI_STATE_CPP "${GENERATED_FOLDER}/gui_state_decl.cpp")
+set(MIME_TYPE_CPP "${GENERATED_FOLDER}/mime_type_decl.cpp")
 
 keygen(
     INPUT_JSON "${CMAKE_SOURCE_DIR}/res/locale/en.json"
@@ -79,6 +80,16 @@ unique_keygen(
     OUTPUT_INCLUDE "#include <generated/gui_state_decl.hpp>"
 )
 
+unique_keygen(
+    INPUT_JSON "${CMAKE_SOURCE_DIR}/res/config/mime_type.json"
+    KEYS_H "${GENERATED_FOLDER}/mime_type.hpp"
+    OUTPUT_H "${GENERATED_FOLDER}/mime_type_decl.hpp"
+    OUTPUT_CPP "${MIME_TYPE_CPP}"
+    NAMESPACE "mime"
+    KEY_TYPE "MimeType"
+    OUTPUT_INCLUDE "#include <generated/mime_type_decl.hpp>"
+)
+
 target_include_directories(bevel
     PRIVATE
         "${CMAKE_CURRENT_BINARY_DIR}"
@@ -92,4 +103,5 @@ target_sources(bevel
         "${SHEETS_CPP}"
         "${ICONS_CPP}"
         "${GUI_STATE_CPP}"
+        "${MIME_TYPE_CPP}"
 )

@@ -7,6 +7,8 @@
 
 #include <QObject>
 
+#include <unordered_set>
+
 class QString;
 
 namespace bevel
@@ -34,7 +36,6 @@ public:
     void deleteObjectRecursive(BObjectHandle handle);
 
     void moveObject(BObjectHandle handle, BObjectHandle parentHandle, size_t newIndex);
-    void cloneObject(BObjectHandle source, BObjectHandle underParent);
 
     void copyObject(BObjectHandle handle);
     void cutObject(BObjectHandle handle);
@@ -51,10 +52,12 @@ private:
     void removeObjectFromRoots(BObjectHandle handle);
 
     size_t objectIndexInParent(BObjectHandle handle) const;
+    bool isOrphan(BObjectHandle handle) const;
 
     void addObjectRaw(BObjectHandle handle, BObjectHandle parent);
     void insertObjectRaw(size_t idx, BObjectHandle handle, BObjectHandle parent);
     void detachObjectRaw(BObjectHandle handle);
+    void detachObjectRecursiveRaw(BObjectHandle handle);
     void deleteObjectRaw(BObjectHandle handle);
     void deleteObjectRecursiveRaw(BObjectHandle handle);
 
@@ -65,6 +68,8 @@ private:
     BEntityPool<BObject> m_objectPool;
     std::vector<BObjectHandle> m_objectRoots;
     std::unordered_map<BObjectHandle, size_t> m_objectRootsLut;
+
+    std::unordered_set<BObjectHandle> m_orphanedObjects;
 };
 
 } // namespace bevel

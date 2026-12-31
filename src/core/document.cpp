@@ -1,5 +1,7 @@
 #include "core/document.hpp"
 
+#include "core/clipboard.hpp"
+
 #include "core/objects/image_object.hpp"
 #include "core/objects/object_type.hpp"
 #include "core/objects/rasterizer_object.hpp"
@@ -66,40 +68,56 @@ void BDocument::moveObject(BObjectHandle handle, BObjectHandle parentHandle, siz
     }
 }
 
-void BDocument::cloneObject(BObjectHandle source, BObjectHandle underParent)
-{
-    addObjectRaw(BObject::ref(source).clone(m_objectPool), underParent);
-    Q_EMIT hierarchyChanged(*this);
-}
-
 void BDocument::copyObject(BObjectHandle handle)
 {
-    // TODO
+    BClipboard::copyObject(handle);
 }
 
 void BDocument::cutObject(BObjectHandle handle)
 {
-    // TODO
+    BClipboard::copyObject(handle);
+
+    for (BObjectHandle orphan : m_orphanedObjects)
+        m_objectPool.remove(orphan);
+    m_orphanedObjects.clear();
+
+    detachObjectRecursiveRaw(handle);
+    m_orphanedObjects.insert(handle);
+
     Q_EMIT hierarchyChanged(*this);
 }
 
 void BDocument::pasteObject()
 {
-    // TODO
-    Q_EMIT hierarchyChanged(*this);
+    pasteObject({});
 }
 
 void BDocument::pasteObject(BObjectHandle underParent)
 {
-    // TODO
+    BObjectHandle handle;
+    if (auto h = BClipboard::pasteObject())
+        handle = *h;
+    else
+        return;
+
+    if (isOrphan(handle))
+        m_orphanedObjects.erase(handle);
+    else
+        handle = BObject::ref(handle).clone(m_objectPool);
+
+    addObjectRaw(handle, underParent);
+
     Q_EMIT hierarchyChanged(*this);
+    Q_EMIT selectObject(handle);
 }
 
 void BDocument::duplicateObject(BObjectHandle handle)
 {
     BObject& object = BObject::ref(handle);
-    insertObjectRaw(objectIndexInParent(handle) + 1, object.clone(m_objectPool), object.parent());
+    BObjectHandle cloned = object.clone(m_objectPool);
+    insertObjectRaw(objectIndexInParent(handle) + 1, cloned, object.parent());
     Q_EMIT hierarchyChanged(*this);
+    Q_EMIT selectObject(cloned);
 }
 
 void BDocument::fileDropped(const BFileKind kind, const QString& file)
@@ -178,6 +196,11 @@ size_t BDocument::objectIndexInParent(BObjectHandle handle) const
     return it == m_objectRootsLut.end() ? BObject::ref(handle).siblingPosition() : it->second;
 }
 
+bool BDocument::isOrphan(BObjectHandle handle) const
+{
+    return !BObject::exists(BObject::ref(handle).parent()) && !m_objectRootsLut.contains(handle);
+}
+
 void BDocument::addObjectRaw(BObjectHandle handle, BObjectHandle parent)
 {
     if (BObject* newParent = BObject::ptr(parent))
@@ -210,6 +233,12 @@ void BDocument::detachObjectRaw(BObjectHandle handle)
             insertObjectInRoots(idx++, child);
     }
 
+    detachObjectRecursiveRaw(handle);
+}
+
+void BDocument::detachObjectRecursiveRaw(BObjectHandle handle)
+{
+    BObject& object = BObject::ref(handle);
     if (BObject::exists(object.parent()))
         object.unparent();
     else
