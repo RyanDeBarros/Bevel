@@ -42,8 +42,6 @@ public:
     using BEntityHandleC<Entity>::BEntityHandleC;
 };
 
-// TODO BEntityHandleC for const handles
-
 } // namespace bevel
 
 extern QDataStream& operator<<(QDataStream& out, const bevel::BHandle& handle);

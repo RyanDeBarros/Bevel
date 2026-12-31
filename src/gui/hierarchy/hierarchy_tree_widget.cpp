@@ -2,6 +2,7 @@
 
 #include "core/objects/object.hpp"
 
+#include <generated/icons.hpp>
 #include <generated/strings.hpp>
 
 #include <QDropEvent>
@@ -26,7 +27,7 @@ BHierarchyTreeWidget::BHierarchyTreeWidget(QWidget* parent)
     setDragDropMode(QTreeWidget::InternalMove);
     setDefaultDropAction(Qt::MoveAction);
 
-    auto* copyShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_C), this);
+    auto* copyShortcut = new QShortcut(Qt::CTRL | Qt::Key_C, this);
     connect(copyShortcut, &QShortcut::activated, this, [this]() {
         if (selectedItems().size() == 1)
             Q_EMIT copyObject(selectedHandle());
@@ -34,7 +35,7 @@ BHierarchyTreeWidget::BHierarchyTreeWidget(QWidget* parent)
             Q_EMIT copyObjects(selectedHandlesC());
     });
 
-    auto* cutShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_X), this);
+    auto* cutShortcut = new QShortcut(Qt::CTRL | Qt::Key_X, this);
     connect(cutShortcut, &QShortcut::activated, this, [this]() {
         if (selectedItems().size() == 1)
             Q_EMIT cutObject(selectedHandle());
@@ -42,7 +43,7 @@ BHierarchyTreeWidget::BHierarchyTreeWidget(QWidget* parent)
             Q_EMIT cutObjects(selectedHandles());
     });
 
-    auto* pasteShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_V), this);
+    auto* pasteShortcut = new QShortcut(Qt::CTRL | Qt::Key_V, this);
     connect(pasteShortcut, &QShortcut::activated, this, [this]() {
         if (selectedItems().empty())
             Q_EMIT pasteObject();
@@ -50,7 +51,7 @@ BHierarchyTreeWidget::BHierarchyTreeWidget(QWidget* parent)
             Q_EMIT pasteObject(selectedHandle());
     });
 
-    auto* duplicateShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_D), this);
+    auto* duplicateShortcut = new QShortcut(Qt::CTRL | Qt::Key_D, this);
     connect(duplicateShortcut, &QShortcut::activated, this, [this]() {
         if (selectedItems().size() == 1)
             Q_EMIT duplicateObject(selectedHandle());
@@ -58,7 +59,7 @@ BHierarchyTreeWidget::BHierarchyTreeWidget(QWidget* parent)
             Q_EMIT duplicateObjects(selectedHandles());
     });
 
-    auto* deleteShortcut = new QShortcut(QKeySequence(Qt::Key_Delete), this);
+    auto* deleteShortcut = new QShortcut(Qt::Key_Delete, this);
     connect(deleteShortcut, &QShortcut::activated, this, [this]() {
         if (selectedItems().size() == 1)
             Q_EMIT deleteObject(selectedHandle());
@@ -66,7 +67,7 @@ BHierarchyTreeWidget::BHierarchyTreeWidget(QWidget* parent)
             Q_EMIT deleteObjects(selectedHandles());
     });
 
-    auto* deleteRecursiveShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Delete), this);
+    auto* deleteRecursiveShortcut = new QShortcut(Qt::CTRL | Qt::Key_Delete, this);
     connect(deleteRecursiveShortcut, &QShortcut::activated, this, [this]() {
         if (selectedItems().size() == 1)
             Q_EMIT deleteObjectRecursive(selectedHandle());
@@ -131,8 +132,11 @@ void BHierarchyTreeWidget::showTreeContextMenu(QPoint globalPos)
     QMenu menu(this);
 
     QAction* newObjectAction = menu.addAction(str::load(str::Action::Object::New));
+    newObjectAction->setIcon(icons::load(icons::New));
     menu.addSeparator();
     QAction* pasteObjectAction = menu.addAction(str::load(str::Action::Object::Paste));
+    pasteObjectAction->setIcon(icons::load(icons::Paste));
+    pasteObjectAction->setShortcut(Qt::CTRL | Qt::Key_V);
 
     QAction* selectedAction = menu.exec(globalPos);
 
@@ -147,14 +151,27 @@ void BHierarchyTreeWidget::showItemContextMenu(QPoint globalPos)
     QMenu menu(this);
 
     QAction* newObjectAction = menu.addAction(str::load(str::Action::Object::New));
+    newObjectAction->setIcon(icons::load(icons::New));
     menu.addSeparator();
     QAction* copyObjectAction = menu.addAction(str::load(str::Action::Object::Copy));
+    copyObjectAction->setIcon(icons::load(icons::Copy));
+    copyObjectAction->setShortcut(Qt::CTRL | Qt::Key_C);
     QAction* cutObjectAction = menu.addAction(str::load(str::Action::Object::Cut));
+    cutObjectAction->setIcon(icons::load(icons::Cut));
+    cutObjectAction->setShortcut(Qt::CTRL | Qt::Key_X);
     QAction* pasteObjectAction = menu.addAction(str::load(str::Action::Object::Paste));
+    pasteObjectAction->setIcon(icons::load(icons::Paste));
+    pasteObjectAction->setShortcut(Qt::CTRL | Qt::Key_V);
     QAction* duplicateObjectAction = menu.addAction(str::load(str::Action::Object::Duplicate));
+    duplicateObjectAction->setIcon(icons::load(icons::Duplicate));
+    duplicateObjectAction->setShortcut(Qt::CTRL | Qt::Key_D);
     menu.addSeparator();
     QAction* deleteObjectAction = menu.addAction(str::load(str::Action::Object::Delete));
+    deleteObjectAction->setIcon(icons::load(icons::Delete));
+    deleteObjectAction->setShortcut(Qt::Key_Delete);
     QAction* deleteObjectRecursiveAction = menu.addAction(str::load(str::Action::Object::DeleteRecursive));
+    deleteObjectRecursiveAction->setIcon(icons::load(icons::DeleteRecursive));
+    deleteObjectRecursiveAction->setShortcut(Qt::CTRL | Qt::Key_Delete);
 
     QAction* selectedAction = menu.exec(globalPos);
 
@@ -179,11 +196,21 @@ void BHierarchyTreeWidget::showMultiItemContextMenu(QPoint globalPos)
     QMenu menu(this);
 
     QAction* copyObjectsAction = menu.addAction(str::load(str::Action::Object::CopyMulti));
+    copyObjectsAction->setIcon(icons::load(icons::Copy));
+    copyObjectsAction->setShortcut(Qt::CTRL | Qt::Key_C);
     QAction* cutObjectsAction = menu.addAction(str::load(str::Action::Object::CutMulti));
+    cutObjectsAction->setIcon(icons::load(icons::Cut));
+    cutObjectsAction->setShortcut(Qt::CTRL | Qt::Key_X);
     QAction* duplicateObjectsAction = menu.addAction(str::load(str::Action::Object::DuplicateMulti));
+    duplicateObjectsAction->setIcon(icons::load(icons::Duplicate));
+    duplicateObjectsAction->setShortcut(Qt::CTRL | Qt::Key_D);
     menu.addSeparator();
     QAction* deleteObjectsAction = menu.addAction(str::load(str::Action::Object::DeleteMulti));
+    deleteObjectsAction->setIcon(icons::load(icons::Delete));
+    deleteObjectsAction->setShortcut(Qt::Key_Delete);
     QAction* deleteObjectsRecursiveAction = menu.addAction(str::load(str::Action::Object::DeleteRecursiveMulti));
+    deleteObjectsRecursiveAction->setIcon(icons::load(icons::DeleteRecursive));
+    deleteObjectsRecursiveAction->setShortcut(Qt::CTRL | Qt::Key_Delete);
 
     QAction* selectedAction = menu.exec(globalPos);
 

@@ -15,15 +15,21 @@
     <qresource prefix="/icons">
         <file alias="icons">icons/icons.json</file>
         
+        <file alias="copy">icons/copy.svg</file>
+        <file alias="cut">icons/cut.svg</file>
+        <file alias="delete">icons/delete.svg</file>
+        <file alias="delete_recursive">icons/delete_recursive.svg</file>
+        <file alias="duplicate">icons/duplicate.svg</file>
         <file alias="lock">icons/lock.svg</file>
         <file alias="lock_open">icons/lock_open.svg</file>
+        <file alias="new">icons/new.svg</file>
+        <file alias="paste">icons/paste.svg</file>
         <file alias="properties">icons/properties.svg</file>
         <file alias="properties_rotated">icons/properties_rotated.svg</file>
-    </qresource>
-    <qresource prefix="/icons/object">
-        <file alias="default">icons/object/default.svg</file>
-        <file alias="image">icons/object/image.svg</file>
-        <file alias="rasterizer">icons/object/rasterizer.svg</file>
-        <file alias="svg">icons/object/svg.svg</file>
+
+        <file alias="object/default">icons/object/default.svg</file>
+        <file alias="object/image">icons/object/image.svg</file>
+        <file alias="object/rasterizer">icons/object/rasterizer.svg</file>
+        <file alias="object/svg">icons/object/svg.svg</file>
     </qresource>
 </RCC>
