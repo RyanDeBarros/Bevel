@@ -52,7 +52,6 @@ private:
 
 private:
     BHierarchyTreeWidget* m_tree = nullptr;
-    std::unordered_map<BEntityHandleC<BObject>, QTreeWidgetItem*> m_itemLut;
 };
 
 } // namespace bevel

@@ -41,12 +41,17 @@ public:
     BEntityHandleC<BObject> toHandle(QTreeWidgetItem* item) const;
     BEntityHandle<BObject> toHandle(QTreeWidgetItem* item);
     void setHandle(QTreeWidgetItem* item, BEntityHandle<BObject> handle);
+    QTreeWidgetItem* toItem(BEntityHandleC<BObject> handle);
+
+    void clearTree();
 
 protected:
     void dropEvent(QDropEvent* event) override;
     void contextMenuEvent(QContextMenuEvent* event) override;
 
 private:
+    using QTreeWidget::clear;
+
     void showTreeContextMenu(QPoint pos);
     void showItemContextMenu(QPoint pos);
     void showMultiItemContextMenu(QPoint pos);
@@ -55,11 +60,17 @@ private:
     BEntityHandle<BObject> selectedHandle();
     std::vector<BEntityHandleC<BObject>> selectedHandlesC() const;
     std::vector<BEntityHandle<BObject>> selectedHandles();
+
+    void selectAllObjects();
+    void selectChildrenObjects();
+    void selectRecursive(QTreeWidgetItem& item);
     
     static BEntityHandle<BObject> toHandleImpl(QTreeWidgetItem* item);
 
 private:
     static const Qt::ItemDataRole s_objectRole;
+
+    std::unordered_map<BEntityHandleC<BObject>, QTreeWidgetItem*> m_itemLut;
 };
 
 } // namespace bevel

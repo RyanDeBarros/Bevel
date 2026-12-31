@@ -29,7 +29,10 @@
             "DeleteRecursiveMulti": "Delete objects + children",
             "DuplicateMulti": "Duplicate objects",
             "CopyMulti": "Copy objects",
-            "CutMulti": "Cut objects"
+            "CutMulti": "Cut objects",
+
+            "SelectAll": "Select all",
+            "SelectChildren": "Select children"
         }
     },
 

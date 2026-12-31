@@ -58,8 +58,7 @@ void BHierarchyPanel::rebuildTree(BDocument& document)
     for (auto* item : m_tree->selectedItems())
         selectedObjects.insert(m_tree->toHandle(item));
 
-    m_tree->clear();
-    m_itemLut.clear();
+    m_tree->clearTree();
     for (BObjectHandle root : document.objectRoots())
         addObjectToTree(root, new QTreeWidgetItem(m_tree), expandedObjects, selectedObjects);
 }
@@ -81,17 +80,17 @@ void BHierarchyPanel::selectObjects(const std::vector<BEntityHandle<BObject>>& h
     
     for (BEntityHandle<BObject> handle : handles)
     {
-        if (auto it = m_itemLut.find(handle); it != m_itemLut.end())
+        if (auto* item = m_tree->toItem(handle))
         {
-            QTreeWidgetItem* expand = it->second;
+            QTreeWidgetItem* expand = item;
             while (expand)
             {
                 expand->setExpanded(true);
                 expand = expand->parent();
             }
 
-            it->second->setExpanded(true);
-            it->second->setSelected(true);
+            item->setExpanded(true);
+            item->setSelected(true);
             Q_EMIT objectSelected(handle);
         }
     }
@@ -110,8 +109,6 @@ void BHierarchyPanel::addObjectToTree(
     m_tree->setHandle(item, handle);
     item->setExpanded(expandedObjects.contains(handle));
     item->setSelected(selectedObjects.contains(handle));
-
-    m_itemLut[handle] = item;
 
     for (BObjectHandle child : object.children())
         addObjectToTree(child, new QTreeWidgetItem(item), expandedObjects, selectedObjects);

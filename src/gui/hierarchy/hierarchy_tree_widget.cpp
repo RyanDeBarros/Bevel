@@ -27,6 +27,9 @@ BHierarchyTreeWidget::BHierarchyTreeWidget(QWidget* parent)
     setDragDropMode(QTreeWidget::InternalMove);
     setDefaultDropAction(Qt::MoveAction);
 
+    auto* selectAllShortcut = new QShortcut(Qt::CTRL | Qt::Key_A, this);
+    connect(selectAllShortcut, &QShortcut::activated, this, &BHierarchyTreeWidget::selectAllObjects);
+
     auto* copyShortcut = new QShortcut(Qt::CTRL | Qt::Key_C, this);
     connect(copyShortcut, &QShortcut::activated, this, [this]() {
         if (selectedItems().size() == 1)
@@ -89,6 +92,21 @@ BObjectHandle BHierarchyTreeWidget::toHandle(QTreeWidgetItem* item)
 void BHierarchyTreeWidget::setHandle(QTreeWidgetItem* item, BEntityHandle<BObject> handle)
 {
     item->setData(0, s_objectRole, QVariant::fromValue(handle));
+    m_itemLut[handle] = item;
+}
+
+QTreeWidgetItem* BHierarchyTreeWidget::toItem(BEntityHandleC<BObject> handle)
+{
+    if (auto it = m_itemLut.find(handle); it != m_itemLut.end())
+        return it->second;
+    else
+        return nullptr;
+}
+
+void BHierarchyTreeWidget::clearTree()
+{
+    clear();
+    m_itemLut.clear();
 }
 
 void BHierarchyTreeWidget::dropEvent(QDropEvent* event)
@@ -144,6 +162,10 @@ void BHierarchyTreeWidget::showTreeContextMenu(QPoint globalPos)
     QAction* newObjectAction = menu.addAction(str::load(str::Action::Object::New));
     newObjectAction->setIcon(icons::load(icons::New));
     menu.addSeparator();
+    QAction* selectAllAction = menu.addAction(str::load(str::Action::Object::SelectAll));
+    selectAllAction->setIcon(icons::load(icons::SelectAll));
+    selectAllAction->setShortcut(Qt::CTRL | Qt::Key_A);
+    menu.addSeparator();
     QAction* pasteObjectAction = menu.addAction(str::load(str::Action::Object::Paste));
     pasteObjectAction->setIcon(icons::load(icons::Paste));
     pasteObjectAction->setShortcut(Qt::CTRL | Qt::Key_V);
@@ -152,6 +174,8 @@ void BHierarchyTreeWidget::showTreeContextMenu(QPoint globalPos)
 
     if (selectedAction == newObjectAction)
         Q_EMIT newObject();
+    else if (selectedAction == selectAllAction)
+        selectAllObjects();
     else if (selectedAction == pasteObjectAction)
         Q_EMIT pasteObject();
 }
@@ -162,6 +186,12 @@ void BHierarchyTreeWidget::showItemContextMenu(QPoint globalPos)
 
     QAction* newObjectAction = menu.addAction(str::load(str::Action::Object::New));
     newObjectAction->setIcon(icons::load(icons::New));
+    menu.addSeparator();
+    QAction* selectAllAction = menu.addAction(str::load(str::Action::Object::SelectAll));
+    selectAllAction->setIcon(icons::load(icons::SelectAll));
+    selectAllAction->setShortcut(Qt::CTRL | Qt::Key_A);
+    QAction* selectChildrenAction = menu.addAction(str::load(str::Action::Object::SelectChildren));
+    selectChildrenAction->setIcon(icons::load(icons::SelectChildren));
     menu.addSeparator();
     QAction* copyObjectAction = menu.addAction(str::load(str::Action::Object::Copy));
     copyObjectAction->setIcon(icons::load(icons::Copy));
@@ -187,6 +217,10 @@ void BHierarchyTreeWidget::showItemContextMenu(QPoint globalPos)
 
     if (selectedAction == newObjectAction)
         Q_EMIT newObject(selectedHandle());
+    else if (selectedAction == selectAllAction)
+        selectAllObjects();
+    else if (selectedAction == selectChildrenAction)
+        selectChildrenObjects();
     else if (selectedAction == copyObjectAction)
         Q_EMIT copyObject(selectedHandle());
     else if (selectedAction == cutObjectAction)
@@ -205,6 +239,12 @@ void BHierarchyTreeWidget::showMultiItemContextMenu(QPoint globalPos)
 {
     QMenu menu(this);
 
+    QAction* selectAllAction = menu.addAction(str::load(str::Action::Object::SelectAll));
+    selectAllAction->setIcon(icons::load(icons::SelectAll));
+    selectAllAction->setShortcut(Qt::CTRL | Qt::Key_A);
+    QAction* selectChildrenAction = menu.addAction(str::load(str::Action::Object::SelectChildren));
+    selectChildrenAction->setIcon(icons::load(icons::SelectChildren));
+    menu.addSeparator();
     QAction* copyObjectsAction = menu.addAction(str::load(str::Action::Object::CopyMulti));
     copyObjectsAction->setIcon(icons::load(icons::Copy));
     copyObjectsAction->setShortcut(Qt::CTRL | Qt::Key_C);
@@ -224,7 +264,11 @@ void BHierarchyTreeWidget::showMultiItemContextMenu(QPoint globalPos)
 
     QAction* selectedAction = menu.exec(globalPos);
 
-    if (selectedAction == copyObjectsAction)
+    if (selectedAction == selectAllAction)
+        selectAllObjects();
+    else if (selectedAction == selectChildrenAction)
+        selectChildrenObjects();
+    else if (selectedAction == copyObjectsAction)
         Q_EMIT copyObjects(selectedHandlesC());
     else if (selectedAction == cutObjectsAction)
         Q_EMIT cutObjects(selectedHandles());
@@ -264,6 +308,30 @@ std::vector<BObjectHandle> BHierarchyTreeWidget::selectedHandles()
     for (auto* item : items)
         handles.push_back(toHandle(item));
     return handles;
+}
+
+void BHierarchyTreeWidget::selectAllObjects()
+{
+    selectAll();
+}
+
+void BHierarchyTreeWidget::selectChildrenObjects()
+{
+    const auto originalItems = selectedItems();
+    for (QTreeWidgetItem* item : originalItems)
+        selectRecursive(*item);
+}
+
+void BHierarchyTreeWidget::selectRecursive(QTreeWidgetItem& item)
+{
+    item.setSelected(true);
+
+    const auto& object = BObject::ref(toHandle(&item));
+    for (size_t i = 0; i < object.childrenCount(); ++i)
+    {
+        if (auto* subitem = toItem(object.childAt(i)))
+            selectRecursive(*subitem);
+    }
 }
 
 BObjectHandle BHierarchyTreeWidget::toHandleImpl(QTreeWidgetItem* item)

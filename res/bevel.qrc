@@ -28,6 +28,8 @@
         <file alias="paste">icons/paste.svg</file>
         <file alias="properties">icons/properties.svg</file>
         <file alias="properties_rotated">icons/properties_rotated.svg</file>
+        <file alias="select_all">icons/select_all.svg</file>
+        <file alias="select_children">icons/select_children.svg</file>
 
         <file alias="object/default">icons/object/default.svg</file>
         <file alias="object/image">icons/object/image.svg</file>

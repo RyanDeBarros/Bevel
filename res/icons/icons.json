@@ -12,6 +12,8 @@
     "Paste": ":/icons/paste",
     "Properties": ":/icons/properties",
     "PropertiesRotated": ":/icons/properties_rotated",
+    "SelectAll": ":/icons/select_all",
+    "SelectChildren": ":/icons/select_children",
 
     "Object": {
         "Default": ":/icons/object/default",
