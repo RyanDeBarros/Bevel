@@ -78,7 +78,9 @@ void BHierarchyTreeWidget::showTreeContextMenu(QPoint pos)
 {
     QMenu menu(this);
 
-    QAction* newObjectAction = menu.addAction(str::load(str::Action::NewObject));
+    QAction* newObjectAction = menu.addAction(str::load(str::Action::Object::New));
+    menu.addSeparator();
+    QAction* pasteObjectAction = menu.addAction(str::load(str::Action::Object::Paste));
 
     QAction* selectedAction = menu.exec(pos);
 
@@ -86,30 +88,57 @@ void BHierarchyTreeWidget::showTreeContextMenu(QPoint pos)
     {
         Q_EMIT newObject();
     }
+    else if (selectedAction == pasteObjectAction)
+    {
+        Q_EMIT pasteObject();
+    }
 }
 
 void BHierarchyTreeWidget::showItemContextMenu(QPoint pos, QTreeWidgetItem& item)
 {
+    const BObjectHandle handle = item.data(0, s_objectRole).value<BObjectHandle>();
+
     QMenu menu(this);
 
-    QAction* newObjectAction = menu.addAction(str::load(str::Action::NewObject));
+    QAction* newObjectAction = menu.addAction(str::load(str::Action::Object::New));
     menu.addSeparator();
-    QAction* deleteObjectAction = menu.addAction(str::load(str::Action::DeleteObject));
-    QAction* deleteObjectRecursiveAction = menu.addAction(str::load(str::Action::DeleteObjectRecursive));
+    QAction* copyObjectAction = menu.addAction(str::load(str::Action::Object::Copy));
+    QAction* cutObjectAction = menu.addAction(str::load(str::Action::Object::Cut));
+    QAction* pasteObjectAction = menu.addAction(str::load(str::Action::Object::Paste));
+    QAction* duplicateObjectAction = menu.addAction(str::load(str::Action::Object::Duplicate));
+    menu.addSeparator();
+    QAction* deleteObjectAction = menu.addAction(str::load(str::Action::Object::Delete));
+    QAction* deleteObjectRecursiveAction = menu.addAction(str::load(str::Action::Object::DeleteRecursive));
 
     QAction* selectedAction = menu.exec(pos);
 
     if (selectedAction == newObjectAction)
     {
-        Q_EMIT newObject(item.data(0, s_objectRole).value<BObjectHandle>());
+        Q_EMIT newObject(handle);
+    }
+    else if (selectedAction == copyObjectAction)
+    {
+        Q_EMIT copyObject(handle);
+    }
+    else if (selectedAction == cutObjectAction)
+    {
+        Q_EMIT cutObject(handle);
+    }
+    else if (selectedAction == pasteObjectAction)
+    {
+        Q_EMIT pasteObject(handle);
+    }
+    else if (selectedAction == duplicateObjectAction)
+    {
+        Q_EMIT duplicateObject(handle);
     }
     else if (selectedAction == deleteObjectAction)
     {
-        Q_EMIT deleteObject(item.data(0, s_objectRole).value<BObjectHandle>());
+        Q_EMIT deleteObject(handle);
     }
     else if (selectedAction == deleteObjectRecursiveAction)
     {
-        Q_EMIT deleteObjectRecursive(item.data(0, s_objectRole).value<BObjectHandle>());
+        Q_EMIT deleteObjectRecursive(handle);
     }
 }
 

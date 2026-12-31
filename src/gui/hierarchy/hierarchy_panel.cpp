@@ -24,37 +24,12 @@ BHierarchyPanel::BHierarchyPanel(QWidget* parent)
         this,
         &BHierarchyPanel::treeDoubleClicked);
     
-    connect(
-        m_tree,
-        &BHierarchyTreeWidget::objectMoved,
-        this,
-        &BHierarchyPanel::objectMoved);
-    
-    connect(
-        m_tree,
-        qOverload<>(&BHierarchyTreeWidget::newObject),
-        this,
-        qOverload<>(&BHierarchyPanel::newObject));
-
-    connect(
-        m_tree,
-        qOverload<BObjectHandle>(&BHierarchyTreeWidget::newObject),
-        this,
-        qOverload<BObjectHandle>(&BHierarchyPanel::newObject));
-
-    connect(
-        m_tree,
-        &BHierarchyTreeWidget::deleteObject,
-        this,
-        &BHierarchyPanel::deleteObject);
-
-    connect(
-        m_tree,
-        &BHierarchyTreeWidget::deleteObjectRecursive,
-        this,
-        &BHierarchyPanel::deleteObjectRecursive);
-
     layout->addWidget(m_tree, 1);
+}
+
+BHierarchyTreeWidget* BHierarchyPanel::tree()
+{
+    return m_tree;
 }
 
 void BHierarchyPanel::rebuildTree(const BDocument& document)

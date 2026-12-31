@@ -72,10 +72,33 @@ void BDocument::cloneObject(BObjectHandle source, BObjectHandle underParent)
     Q_EMIT hierarchyChanged(*this);
 }
 
-void BDocument::duplicateObject(BObjectHandle source)
+void BDocument::copyObject(BObjectHandle handle)
 {
-    BObject& object = BObject::ref(source);
-    insertObjectRaw(objectIndexInParent(source) + 1, object.clone(m_objectPool), object.parent());
+    // TODO
+}
+
+void BDocument::cutObject(BObjectHandle handle)
+{
+    // TODO
+    Q_EMIT hierarchyChanged(*this);
+}
+
+void BDocument::pasteObject()
+{
+    // TODO
+    Q_EMIT hierarchyChanged(*this);
+}
+
+void BDocument::pasteObject(BObjectHandle underParent)
+{
+    // TODO
+    Q_EMIT hierarchyChanged(*this);
+}
+
+void BDocument::duplicateObject(BObjectHandle handle)
+{
+    BObject& object = BObject::ref(handle);
+    insertObjectRaw(objectIndexInParent(handle) + 1, object.clone(m_objectPool), object.parent());
     Q_EMIT hierarchyChanged(*this);
 }
 

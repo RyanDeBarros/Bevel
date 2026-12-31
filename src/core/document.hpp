@@ -29,11 +29,18 @@ public:
 
     void newObject();
     void newObject(BObjectHandle parent);
+
     void deleteObject(BObjectHandle handle);
     void deleteObjectRecursive(BObjectHandle handle);
+
     void moveObject(BObjectHandle handle, BObjectHandle parentHandle, size_t newIndex);
     void cloneObject(BObjectHandle source, BObjectHandle underParent);
-    void duplicateObject(BObjectHandle source);
+
+    void copyObject(BObjectHandle handle);
+    void cutObject(BObjectHandle handle);
+    void pasteObject();
+    void pasteObject(BObjectHandle underParent);
+    void duplicateObject(BObjectHandle handle);
 
     void fileDropped(const BFileKind kind, const QString& file);
     void paint(BRenderContext& ctx) const;

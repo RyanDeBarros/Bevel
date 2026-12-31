@@ -6,6 +6,7 @@
 #include "gui/viewport/viewport.hpp"
 
 #include "gui/hierarchy/hierarchy_panel.hpp"
+#include "gui/hierarchy/hierarchy_tree_widget.hpp"
 
 #include "gui/inspector/inspector_panel.hpp"
 
@@ -105,7 +106,7 @@ void BMainWindow::createMenuBar()
 
     auto* scene_menu = menuBar()->addMenu(str::load(str::MainWindow::Menu::Scene));
     scene_menu->addAction(
-        str::load(str::Action::NewObject),
+        str::load(str::Action::Object::New),
         m_document.get(),
         qOverload<>(&BDocument::newObject));
 
@@ -142,34 +143,64 @@ void BMainWindow::connectPanels()
         &BInspectorPanel::selectObject);
 
     connect(
-        m_hierarchyPanel,
-        &BHierarchyPanel::objectMoved,
+        m_hierarchyPanel->tree(),
+        &BHierarchyTreeWidget::objectMoved,
         this,
         &BMainWindow::objectMoved);
 
     connect(
-        m_hierarchyPanel,
-        qOverload<>(&BHierarchyPanel::newObject),
+        m_hierarchyPanel->tree(),
+        qOverload<>(&BHierarchyTreeWidget::newObject),
         m_document.get(),
         qOverload<>(&BDocument::newObject));
 
     connect(
-        m_hierarchyPanel,
-        qOverload<BObjectHandle>(&BHierarchyPanel::newObject),
+        m_hierarchyPanel->tree(),
+        qOverload<>(&BHierarchyTreeWidget::pasteObject),
+        m_document.get(),
+        qOverload<>(&BDocument::pasteObject));
+
+    connect(
+        m_hierarchyPanel->tree(),
+        qOverload<BObjectHandle>(&BHierarchyTreeWidget::newObject),
         m_document.get(),
         qOverload<BObjectHandle>(&BDocument::newObject));
 
     connect(
-        m_hierarchyPanel,
-        &BHierarchyPanel::deleteObject,
+        m_hierarchyPanel->tree(),
+        &BHierarchyTreeWidget::deleteObject,
         m_document.get(),
         &BDocument::deleteObject);
 
     connect(
-        m_hierarchyPanel,
-        &BHierarchyPanel::deleteObjectRecursive,
+        m_hierarchyPanel->tree(),
+        &BHierarchyTreeWidget::deleteObjectRecursive,
         m_document.get(),
         &BDocument::deleteObjectRecursive);
+
+    connect(
+        m_hierarchyPanel->tree(),
+        &BHierarchyTreeWidget::copyObject,
+        m_document.get(),
+        &BDocument::copyObject);
+
+    connect(
+        m_hierarchyPanel->tree(),
+        &BHierarchyTreeWidget::cutObject,
+        m_document.get(),
+        &BDocument::cutObject);
+
+    connect(
+        m_hierarchyPanel->tree(),
+        qOverload<BObjectHandle>(&BHierarchyTreeWidget::pasteObject),
+        m_document.get(),
+        qOverload<BObjectHandle>(&BDocument::pasteObject));
+
+    connect(
+        m_hierarchyPanel->tree(),
+        &BHierarchyTreeWidget::duplicateObject,
+        m_document.get(),
+        &BDocument::duplicateObject);
 
     connect(
         m_document.get(),

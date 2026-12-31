@@ -26,13 +26,10 @@ public:
 
 Q_SIGNALS:
     void objectSelected(BEntityHandle<BObject> object);
-    void objectMoved(BEntityHandle<BObject> handle, BEntityHandle<BObject> parentHandle, size_t newIndex);
-    void newObject();
-    void newObject(BEntityHandle<BObject> parent);
-    void deleteObject(BEntityHandle<BObject> handle);
-    void deleteObjectRecursive(BEntityHandle<BObject> handle);
 
 public:
+    BHierarchyTreeWidget* tree();
+
     void rebuildTree(const BDocument& document);
     void syncTreeItems();
     void selectObject(BEntityHandle<BObject> handle);
