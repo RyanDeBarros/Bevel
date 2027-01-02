@@ -136,16 +136,29 @@ QDockWidget* BMainWindow::createPanelDock(const QString& title, QWidget* panel)
 
 void BMainWindow::connectPanels()
 {
-    connect(m_hierarchyPanel, &BHierarchyPanel::objectSelected, m_inspectorPanel, &BInspectorPanel::selectObject);
+    connect(
+        m_hierarchyPanel->tree(),
+        &BHierarchyTreeWidget::objectSelected,
+        m_inspectorPanel,
+        &BInspectorPanel::selectObject);
     
-    connect(m_hierarchyPanel->tree(), &BHierarchyTreeWidget::objectMoved,
-        &m_viewportPanel->viewport(), &BViewport::update);
+    connect(
+        m_hierarchyPanel->tree(),
+        &BHierarchyTreeWidget::objectVisibilityChanged,
+        &m_viewportPanel->viewport(),
+        &BViewport::update);
+    
+    connect(
+        m_inspectorPanel,
+        &BInspectorPanel::nameChanged,
+        m_hierarchyPanel->tree(),
+        &BHierarchyTreeWidget::syncTreeItems);
 
-    connect(m_hierarchyPanel->tree(), &BHierarchyTreeWidget::objectVisibilityChanged,
-        &m_viewportPanel->viewport(), &BViewport::update);
-    
-    connect(m_inspectorPanel, &BInspectorPanel::nameChanged, m_hierarchyPanel, &BHierarchyPanel::syncTreeItems);
-    connect(m_inspectorPanel, &BInspectorPanel::transformChanged, &m_viewportPanel->viewport(), &BViewport::update);
+    connect(
+        m_inspectorPanel,
+        &BInspectorPanel::transformChanged,
+        &m_viewportPanel->viewport(),
+        &BViewport::update);
 }
 
 void BMainWindow::openFile()

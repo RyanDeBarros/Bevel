@@ -1,5 +1,7 @@
 #include "gui/hierarchy/hierarchy_tree_widget.hpp"
 
+#include "core/gc/document.hpp"
+
 #include "core/objects/object.hpp"
 #include "core/objects/object_type.hpp"
 
@@ -19,8 +21,9 @@ namespace bevel
 
 const Qt::ItemDataRole BHierarchyTreeWidget::s_objectRole = Qt::UserRole;
 
-BHierarchyTreeWidget::BHierarchyTreeWidget(QWidget* parent)
+BHierarchyTreeWidget::BHierarchyTreeWidget(BDocument& document, QWidget* parent)
     : QTreeWidget(parent)
+    , m_document(document)
 {
     setExpandsOnDoubleClick(false);
     setHeaderHidden(true);
@@ -43,50 +46,58 @@ BHierarchyTreeWidget::BHierarchyTreeWidget(QWidget* parent)
     auto* copyShortcut = new QShortcut(Qt::CTRL | Qt::Key_C, this);
     connect(copyShortcut, &QShortcut::activated, this, [this]() {
         if (selectedItems().size() == 1)
-            Q_EMIT copyObject(selectedHandleC());
+            m_document.copyObject(selectedHandleC());
         else if (selectedItems().size() > 1)
-            Q_EMIT copyObjects(selectedHandlesC());
+            m_document.copyObjects(selectedHandlesC());
     });
 
     auto* cutShortcut = new QShortcut(Qt::CTRL | Qt::Key_X, this);
     connect(cutShortcut, &QShortcut::activated, this, [this]() {
         if (selectedItems().size() == 1)
-            Q_EMIT cutObject(selectedHandle());
+            m_document.cutObject(selectedHandle());
         else if (selectedItems().size() > 1)
-            Q_EMIT cutObjects(selectedHandles());
+            m_document.cutObjects(selectedHandles());
     });
 
     auto* pasteShortcut = new QShortcut(Qt::CTRL | Qt::Key_V, this);
     connect(pasteShortcut, &QShortcut::activated, this, [this]() {
         if (selectedItems().empty())
-            Q_EMIT pasteObject();
+            m_document.pasteObject();
         else
-            Q_EMIT pasteObject(selectedHandle());
+            m_document.pasteObject(selectedHandle());
     });
 
     auto* duplicateShortcut = new QShortcut(Qt::CTRL | Qt::Key_D, this);
     connect(duplicateShortcut, &QShortcut::activated, this, [this]() {
         if (selectedItems().size() == 1)
-            Q_EMIT duplicateObject(selectedHandle());
+            m_document.duplicateObject(selectedHandle());
         else if (selectedItems().size() > 1)
-            Q_EMIT duplicateObjects(selectedHandles());
+            m_document.duplicateObjects(selectedHandles());
     });
 
     auto* deleteShortcut = new QShortcut(Qt::Key_Delete, this);
     connect(deleteShortcut, &QShortcut::activated, this, [this]() {
         if (selectedItems().size() == 1)
-            Q_EMIT deleteObject(selectedHandle());
+            m_document.deleteObject(selectedHandle());
         else if (selectedItems().size() > 1)
-            Q_EMIT deleteObjects(selectedHandles());
+            m_document.deleteObjects(selectedHandles());
     });
 
     auto* deleteRecursiveShortcut = new QShortcut(Qt::CTRL | Qt::Key_Delete, this);
     connect(deleteRecursiveShortcut, &QShortcut::activated, this, [this]() {
         if (selectedItems().size() == 1)
-            Q_EMIT deleteObjectRecursive(selectedHandle());
+            m_document.deleteObjectRecursive(selectedHandle());
         else if (selectedItems().size() > 1)
-            Q_EMIT deleteObjectsRecursive(selectedHandles());
+            m_document.deleteObjectsRecursive(selectedHandles());
     });
+
+    rebuildTree();
+
+    connect(this, &QTreeWidget::itemDoubleClicked, this, &BHierarchyTreeWidget::treeDoubleClicked);
+
+    connect(&m_document, &BDocument::hierarchyChanged, this, &BHierarchyTreeWidget::rebuildTree);
+    connect(&m_document, &BDocument::selectObject, this, &BHierarchyTreeWidget::selectObject);
+    connect(&m_document, &BDocument::selectObjects, this, &BHierarchyTreeWidget::selectObjects);
 }
 
 BObjectHandleC BHierarchyTreeWidget::toHandle(QTreeWidgetItem* item) const
@@ -107,24 +118,16 @@ QTreeWidgetItem* BHierarchyTreeWidget::toItem(BEntityHandleC<BObject> handle)
         return nullptr;
 }
 
-QTreeWidgetItem* BHierarchyTreeWidget::newRootItem(BEntityHandle<BObject> handle)
-{
-    auto* item = new QTreeWidgetItem(this);
-    configureNewItem(item, handle);
-    return item;
-}
-
-QTreeWidgetItem* BHierarchyTreeWidget::newItem(QTreeWidgetItem* parent, BEntityHandle<BObject> handle)
-{
-    auto* item = new QTreeWidgetItem(parent);
-    configureNewItem(item, handle);
-    return item;
-}
-
 void BHierarchyTreeWidget::clearTree()
 {
     clear();
     m_itemLut.clear();
+}
+
+void BHierarchyTreeWidget::syncTreeItems()
+{
+    for (int i = 0; i < topLevelItemCount(); ++i)
+        syncTreeItem(topLevelItem(i));
 }
 
 void BHierarchyTreeWidget::dropEvent(QDropEvent* event)
@@ -164,7 +167,11 @@ void BHierarchyTreeWidget::dropEvent(QDropEvent* event)
             : indexOfTopLevelItem(item);
 
         if (newIndex >= 0)
-            Q_EMIT objectMoved(toHandle(item), toHandle(newParentItem), newIndex);
+        {
+            m_blockTreeRebuild = true;
+            m_document.moveObject(toHandle(item), toHandle(newParentItem), newIndex);
+            m_blockTreeRebuild = false;
+        }
     }
 }
 
@@ -186,6 +193,111 @@ void BHierarchyTreeWidget::contextMenuEvent(QContextMenuEvent* event)
     }
     else
         showTreeContextMenu(globalPos);
+}
+
+void BHierarchyTreeWidget::rebuildTree()
+{
+    if (m_blockTreeRebuild)
+        return;
+
+    std::unordered_set<BObjectHandleC> expandedObjects;
+
+    for (int i = 0; i < topLevelItemCount(); ++i)
+        buildExpandedObjectsSet(topLevelItem(i), expandedObjects);
+
+    std::unordered_set<BObjectHandleC> selectedObjects;
+    for (auto* item : selectedItems())
+        selectedObjects.insert(toHandle(item));
+
+    clearTree();
+
+    std::stack<std::pair<QTreeWidgetItem*, BObjectHandle>> parents;
+
+    for (BObjectHandle root : m_document.objectRoots())
+    {
+        auto* rootItem = newRootItem(root);
+        rootItem->setExpanded(expandedObjects.contains(root));
+        rootItem->setSelected(selectedObjects.contains(root));
+        parents.push(std::make_pair(rootItem, root));
+    }
+
+    while (!parents.empty())
+    {
+        auto [parentItem, parentHandle] = parents.top();
+        parents.pop();
+
+        for (BObjectHandle childHandle : BObject::ref(parentHandle).children())
+        {
+            auto* childItem = newItem(parentItem, childHandle);
+            childItem->setExpanded(expandedObjects.contains(childHandle));
+            childItem->setSelected(selectedObjects.contains(childHandle));
+            parents.push(std::make_pair(childItem, childHandle));
+        }
+    }
+}
+
+void BHierarchyTreeWidget::buildExpandedObjectsSet(
+    QTreeWidgetItem* item,
+    std::unordered_set<BObjectHandleC>& expandedObjects)
+{
+    if (item->isExpanded())
+        expandedObjects.insert(toHandle(item));
+
+    for (int i = 0; i < item->childCount(); ++i)
+        buildExpandedObjectsSet(item->child(i), expandedObjects);
+}
+
+void BHierarchyTreeWidget::selectObject(BEntityHandle<BObject> handle)
+{
+    selectObjects({ handle });
+}
+
+void BHierarchyTreeWidget::selectObjects(const std::vector<BEntityHandle<BObject>>& handles)
+{
+    clearSelection();
+
+    for (BEntityHandle<BObject> handle : handles)
+    {
+        if (auto* item = toItem(handle))
+        {
+            QTreeWidgetItem* expand = item;
+            while (expand)
+            {
+                expand->setExpanded(true);
+                expand = expand->parent();
+            }
+
+            item->setExpanded(true);
+            item->setSelected(true);
+            Q_EMIT objectSelected(handle);
+        }
+    }
+}
+
+void BHierarchyTreeWidget::syncTreeItem(QTreeWidgetItem* item)
+{
+    item->setText(0, BObject::ref(toHandle(item)).name());
+    for (int i = 0; i < item->childCount(); ++i)
+        syncTreeItem(item->child(i));
+}
+
+void BHierarchyTreeWidget::treeDoubleClicked(QTreeWidgetItem* item, int column)
+{
+    Q_EMIT objectSelected(toHandle(item));
+}
+
+QTreeWidgetItem* BHierarchyTreeWidget::newRootItem(BEntityHandle<BObject> handle)
+{
+    auto* item = new QTreeWidgetItem(this);
+    configureNewItem(item, handle);
+    return item;
+}
+
+QTreeWidgetItem* BHierarchyTreeWidget::newItem(QTreeWidgetItem* parent, BEntityHandle<BObject> handle)
+{
+    auto* item = new QTreeWidgetItem(parent);
+    configureNewItem(item, handle);
+    return item;
 }
 
 void BHierarchyTreeWidget::configureNewItem(QTreeWidgetItem* item, BEntityHandle<BObject> handle)
@@ -215,9 +327,8 @@ void BHierarchyTreeWidget::addItemControls(QTreeWidgetItem* item, BEntityHandle<
     visibleButton->setMaximumHeight(32);
     visibleButton->setToolTip(str::load(str::Object::ToggleVisibility));
 
-    const auto& object = BObject::ref(handle);
-    const bool visible = object.isVisible();
-    BObject::ref(handle).setVisible(visible);
+    const bool visible = BObject::ref(handle).isVisible();
+    visibleButton->setChecked(visible);
     visibleButton->setIcon(visible ? icons::load(icons::Visible) : icons::load(icons::Hidden));
 
     connect(visibleButton, &QToolButton::toggled, this, [this, handle, visibleButton](bool checked) {
@@ -248,11 +359,11 @@ void BHierarchyTreeWidget::showTreeContextMenu(QPoint globalPos)
     QAction* selectedAction = menu.exec(globalPos);
 
     if (selectedAction == newObjectAction)
-        Q_EMIT newObject();
+        m_document.newObject();
     else if (selectedAction == selectAllAction)
         selectAllObjects();
     else if (selectedAction == pasteObjectAction)
-        Q_EMIT pasteObject();
+        m_document.pasteObject();
 }
 
 void BHierarchyTreeWidget::showItemContextMenu(QPoint globalPos)
@@ -291,23 +402,23 @@ void BHierarchyTreeWidget::showItemContextMenu(QPoint globalPos)
     QAction* selectedAction = menu.exec(globalPos);
 
     if (selectedAction == newObjectAction)
-        Q_EMIT newObject(selectedHandle());
+        m_document.newObject(selectedHandle());
     else if (selectedAction == selectAllAction)
         selectAllObjects();
     else if (selectedAction == selectChildrenAction)
         selectChildrenObjects();
     else if (selectedAction == copyObjectAction)
-        Q_EMIT copyObject(selectedHandle());
+        m_document.copyObject(selectedHandle());
     else if (selectedAction == cutObjectAction)
-        Q_EMIT cutObject(selectedHandle());
+        m_document.cutObject(selectedHandle());
     else if (selectedAction == pasteObjectAction)
-        Q_EMIT pasteObject(selectedHandle());
+        m_document.pasteObject(selectedHandle());
     else if (selectedAction == duplicateObjectAction)
-        Q_EMIT duplicateObject(selectedHandle());
+        m_document.duplicateObject(selectedHandle());
     else if (selectedAction == deleteObjectAction)
-        Q_EMIT deleteObject(selectedHandle());
+        m_document.deleteObject(selectedHandle());
     else if (selectedAction == deleteObjectRecursiveAction)
-        Q_EMIT deleteObjectRecursive(selectedHandle());
+        m_document.deleteObjectRecursive(selectedHandle());
 }
 
 void BHierarchyTreeWidget::showMultiItemContextMenu(QPoint globalPos)
@@ -344,15 +455,15 @@ void BHierarchyTreeWidget::showMultiItemContextMenu(QPoint globalPos)
     else if (selectedAction == selectChildrenAction)
         selectChildrenObjects();
     else if (selectedAction == copyObjectsAction)
-        Q_EMIT copyObjects(selectedHandlesC());
+        m_document.copyObjects(selectedHandlesC());
     else if (selectedAction == cutObjectsAction)
-        Q_EMIT cutObjects(selectedHandles());
+        m_document.cutObjects(selectedHandles());
     else if (selectedAction == duplicateObjectsAction)
-        Q_EMIT duplicateObjects(selectedHandles());
+        m_document.duplicateObjects(selectedHandles());
     else if (selectedAction == deleteObjectsAction)
-        Q_EMIT deleteObjects(selectedHandles());
+        m_document.deleteObjects(selectedHandles());
     else if (selectedAction == deleteObjectsRecursiveAction)
-        Q_EMIT deleteObjectsRecursive(selectedHandles());
+        m_document.deleteObjectsRecursive(selectedHandles());
 }
 
 BObjectHandleC BHierarchyTreeWidget::selectedHandleC() const
