@@ -1,13 +1,18 @@
 #include "gui/hierarchy/hierarchy_tree_widget.hpp"
 
 #include "core/objects/object.hpp"
+#include "core/objects/object_type.hpp"
 
 #include <generated/icons.hpp>
 #include <generated/strings.hpp>
+#include <generated/sheets.hpp>
 
 #include <QDropEvent>
+#include <QHeaderView>
+#include <QHBoxLayout>
 #include <QMenu>
 #include <QShortcut>
+#include <QToolButton>
 
 namespace bevel
 {
@@ -20,6 +25,11 @@ BHierarchyTreeWidget::BHierarchyTreeWidget(QWidget* parent)
     setExpandsOnDoubleClick(false);
     setHeaderHidden(true);
     setSelectionMode(QTreeWidget::ExtendedSelection);
+
+    setColumnCount(2);
+    header()->setStretchLastSection(false);
+    header()->setSectionResizeMode(0, QHeaderView::Stretch);
+    header()->setSectionResizeMode(1, QHeaderView::Fixed);
 
     setDragEnabled(true);
     setAcceptDrops(true);
@@ -89,18 +99,26 @@ BObjectHandle BHierarchyTreeWidget::toHandle(QTreeWidgetItem* item)
     return toHandleImpl(item);
 }
 
-void BHierarchyTreeWidget::setHandle(QTreeWidgetItem* item, BEntityHandle<BObject> handle)
-{
-    item->setData(0, s_objectRole, QVariant::fromValue(handle));
-    m_itemLut[handle] = item;
-}
-
 QTreeWidgetItem* BHierarchyTreeWidget::toItem(BEntityHandleC<BObject> handle)
 {
     if (auto it = m_itemLut.find(handle); it != m_itemLut.end())
         return it->second;
     else
         return nullptr;
+}
+
+QTreeWidgetItem* BHierarchyTreeWidget::newRootItem(BEntityHandle<BObject> handle)
+{
+    auto* item = new QTreeWidgetItem(this);
+    configureNewItem(item, handle);
+    return item;
+}
+
+QTreeWidgetItem* BHierarchyTreeWidget::newItem(QTreeWidgetItem* parent, BEntityHandle<BObject> handle)
+{
+    auto* item = new QTreeWidgetItem(parent);
+    configureNewItem(item, handle);
+    return item;
 }
 
 void BHierarchyTreeWidget::clearTree()
@@ -111,9 +129,9 @@ void BHierarchyTreeWidget::clearTree()
 
 void BHierarchyTreeWidget::dropEvent(QDropEvent* event)
 {
-    auto* draggedItem = currentItem();
+    const auto draggedItems = selectedItems();
 
-    if (!draggedItem)
+    if (draggedItems.empty())
     {
         event->ignore();
         return;
@@ -121,17 +139,32 @@ void BHierarchyTreeWidget::dropEvent(QDropEvent* event)
 
     QTreeWidget::dropEvent(event);
 
-    if (event->isAccepted())
-    {
-        setCurrentItem(draggedItem);
+    if (!event->isAccepted())
+        return;
 
-        auto* newParentItem = draggedItem->parent();
+    for (QTreeWidgetItem* item : draggedItems)
+    {
+        if (!item)
+            continue;
+
+        item->setSelected(true);
+
+        QTreeWidgetItem* parent = item;
+        while (parent)
+        {
+            parent->setExpanded(true);
+            parent = parent->parent();
+        }
+
+        addItemControls(item, toHandle(item));
+
+        auto* newParentItem = item->parent();
         const int newIndex = newParentItem
-            ? newParentItem->indexOfChild(draggedItem)
-            : indexOfTopLevelItem(draggedItem);
+            ? newParentItem->indexOfChild(item)
+            : indexOfTopLevelItem(item);
 
         if (newIndex >= 0)
-            Q_EMIT objectMoved(toHandle(draggedItem), toHandle(newParentItem), newIndex);
+            Q_EMIT objectMoved(toHandle(item), toHandle(newParentItem), newIndex);
     }
 }
 
@@ -153,6 +186,48 @@ void BHierarchyTreeWidget::contextMenuEvent(QContextMenuEvent* event)
     }
     else
         showTreeContextMenu(globalPos);
+}
+
+void BHierarchyTreeWidget::configureNewItem(QTreeWidgetItem* item, BEntityHandle<BObject> handle)
+{
+    item->setData(0, s_objectRole, QVariant::fromValue(handle));
+    m_itemLut[handle] = item;
+
+    const auto& object = BObject::ref(handle);
+    item->setText(0, object.name());
+    item->setIcon(0, objectTypeIcon(object.type()));
+
+    addItemControls(item, handle);
+}
+
+void BHierarchyTreeWidget::addItemControls(QTreeWidgetItem* item, BEntityHandle<BObject> handle)
+{
+    auto* widget = new QWidget();
+
+    auto* layout = new QHBoxLayout(widget);
+    layout->addStretch();
+    layout->setContentsMargins(0, 0, 0, 0);
+
+    auto* visibleButton = new QToolButton();
+    visibleButton->setCheckable(true);
+    visibleButton->setStyleSheet(sheets::load(sheets::ToolButton::NoCheckedOverlay));
+    visibleButton->setAutoRaise(true);
+    visibleButton->setMaximumHeight(32);
+    visibleButton->setToolTip(str::load(str::Object::ToggleVisibility));
+
+    const auto& object = BObject::ref(handle);
+    const bool visible = object.isVisible();
+    BObject::ref(handle).setVisible(visible);
+    visibleButton->setIcon(visible ? icons::load(icons::Visible) : icons::load(icons::Hidden));
+
+    connect(visibleButton, &QToolButton::toggled, this, [this, handle, visibleButton](bool checked) {
+        BObject::ref(handle).setVisible(checked);
+        visibleButton->setIcon(checked ? icons::load(icons::Visible) : icons::load(icons::Hidden));
+        Q_EMIT objectVisibilityChanged(handle);
+    });
+    layout->addWidget(visibleButton);
+
+    setItemWidget(item, 1, widget);
 }
 
 void BHierarchyTreeWidget::showTreeContextMenu(QPoint globalPos)

@@ -5,13 +5,14 @@
 namespace bevel
 {
 
+class BDocument;
 class BViewport;
 
 class BViewportPanel
     : public QWidget
 {
 public:
-    explicit BViewportPanel(QWidget* parent = nullptr);
+    explicit BViewportPanel(BDocument& document, QWidget* parent = nullptr);
 
     BViewport& viewport();
 

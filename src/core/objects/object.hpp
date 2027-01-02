@@ -31,6 +31,9 @@ public:
     QString name() const;
     void overrideName(QString name);
 
+    bool isVisible() const;
+    void setVisible(bool visible);
+
     virtual BObjectType type() const;
 
     BEntityHandleC<BObject> parent() const;
@@ -60,6 +63,7 @@ private:
     std::vector<BEntityHandle<BModifier>> m_modifiers;
 
     std::optional<QString> m_overriddenName;
+    bool m_visible = true;
 };
 
 using BObjectHandle = BEntityHandle<BObject>;

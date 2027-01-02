@@ -15,14 +15,11 @@ class BDocument;
 class BViewport
     : public QWidget
 {
-    Q_OBJECT;
-
 public:
-    explicit BViewport(QWidget* parent = nullptr);
+    explicit BViewport(const BDocument& document, QWidget* parent = nullptr);
 
 public:
     void update();
-    void update(const BDocument& document);
 
 protected:
     void paintEvent(QPaintEvent* event) override;
@@ -34,7 +31,7 @@ protected:
 
 private:
     BCamera m_camera;
-    const BDocument* m_document = nullptr;
+    const BDocument& m_document;
 };
 
 } // namespace bevel

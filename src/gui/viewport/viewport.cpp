@@ -10,10 +10,13 @@
 namespace bevel
 {
 
-BViewport::BViewport(QWidget* parent)
+BViewport::BViewport(const BDocument& document, QWidget* parent)
     : QWidget(parent)
+    , m_document(document)
 {
     setAcceptDrops(true);
+
+    connect(&m_document, &BDocument::hierarchyChanged, this, &BViewport::update);
 }
 
 void BViewport::update()
@@ -21,22 +24,13 @@ void BViewport::update()
     QWidget::update();
 }
 
-void BViewport::update(const BDocument& document)
-{
-    m_document = &document;
-    update();
-}
-
 void BViewport::paintEvent(QPaintEvent* event)
 {
-    if (m_document)
-    {
-        BRenderContext ctx(*this);
-        ctx.applyTransform(m_camera.transform());
+    BRenderContext ctx(*this);
+    ctx.applyTransform(m_camera.transform());
 
-        for (size_t i = 0; i < m_document->objectRootCount(); ++i)
-            BObject::ref(m_document->objectRootAt(i)).paint(ctx);
-    }
+    for (size_t i = 0; i < m_document.objectRootCount(); ++i)
+        BObject::ref(m_document.objectRootAt(i)).paint(ctx);
 }
 
 void BViewport::mousePressEvent(QMouseEvent* event)

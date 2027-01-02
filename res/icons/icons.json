@@ -6,6 +6,7 @@
     "DeleteRecursive": ":/icons/delete_recursive",
     "Duplicate": ":/icons/duplicate",
     "ExpandAll": ":/icons/expand_all",
+    "Hidden": ":/icons/hidden",
     "Lock": ":/icons/lock",
     "LockOpen": ":/icons/lock_open",
     "New": ":/icons/new",
@@ -14,6 +15,7 @@
     "PropertiesRotated": ":/icons/properties_rotated",
     "SelectAll": ":/icons/select_all",
     "SelectChildren": ":/icons/select_children",
+    "Visible": ":/icons/visible",
 
     "Object": {
         "Default": ":/icons/object/default",

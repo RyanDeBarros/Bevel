@@ -55,7 +55,9 @@
             "Image": "Contains raster image media",
             "Rasterizer": "Aligns and renders children onto a pixel grid",
             "Svg": "Contains svg image media"
-        }
+        },
+
+        "ToggleVisibility": "Toggle visibility"
     },
 
     "Hierarchy": {

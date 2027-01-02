@@ -22,6 +22,7 @@
         <file alias="delete_recursive">icons/delete_recursive.svg</file>
         <file alias="duplicate">icons/duplicate.svg</file>
         <file alias="expand_all">icons/expand_all.svg</file>
+        <file alias="hidden">icons/hidden.svg</file>
         <file alias="lock">icons/lock.svg</file>
         <file alias="lock_open">icons/lock_open.svg</file>
         <file alias="new">icons/new.svg</file>
@@ -30,6 +31,7 @@
         <file alias="properties_rotated">icons/properties_rotated.svg</file>
         <file alias="select_all">icons/select_all.svg</file>
         <file alias="select_children">icons/select_children.svg</file>
+        <file alias="visible">icons/visible.svg</file>
 
         <file alias="object/default">icons/object/default.svg</file>
         <file alias="object/image">icons/object/image.svg</file>

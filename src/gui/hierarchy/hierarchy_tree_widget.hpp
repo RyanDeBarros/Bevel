@@ -37,11 +37,15 @@ Q_SIGNALS:
     void deleteObjects(const std::vector<BEntityHandle<BObject>>& handles);
     void deleteObjectsRecursive(const std::vector<BEntityHandle<BObject>>& handles);
 
+    void objectVisibilityChanged(BEntityHandle<BObject> handle);
+
 public:
     BEntityHandleC<BObject> toHandle(QTreeWidgetItem* item) const;
     BEntityHandle<BObject> toHandle(QTreeWidgetItem* item);
-    void setHandle(QTreeWidgetItem* item, BEntityHandle<BObject> handle);
     QTreeWidgetItem* toItem(BEntityHandleC<BObject> handle);
+    
+    QTreeWidgetItem* newRootItem(BEntityHandle<BObject> handle);
+    QTreeWidgetItem* newItem(QTreeWidgetItem* parent, BEntityHandle<BObject> handle);
 
     void clearTree();
 
@@ -51,6 +55,9 @@ protected:
 
 private:
     using QTreeWidget::clear;
+
+    void configureNewItem(QTreeWidgetItem* item, BEntityHandle<BObject> handle);
+    void addItemControls(QTreeWidgetItem* item, BEntityHandle<BObject> handle);
 
     void showTreeContextMenu(QPoint pos);
     void showItemContextMenu(QPoint pos);

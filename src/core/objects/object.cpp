@@ -24,7 +24,8 @@ void BObject::paint(BRenderContext& ctx) const
 
     ctx.applyTransform(m_transform);
 
-    paintImpl(ctx);
+    if (m_visible)
+        paintImpl(ctx);
 
     for (BObjectHandle child : m_children)
         BObject::ref(child).paint(ctx);
@@ -48,6 +49,16 @@ QString BObject::name() const
 void BObject::overrideName(QString name)
 {
     m_overriddenName = std::move(name);
+}
+
+bool BObject::isVisible() const
+{
+    return m_visible;
+}
+
+void BObject::setVisible(bool visible)
+{
+    m_visible = visible;
 }
 
 BObjectType BObject::type() const

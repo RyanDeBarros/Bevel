@@ -7,12 +7,12 @@
 namespace bevel
 {
 
-BViewportPanel::BViewportPanel(QWidget* parent)
+BViewportPanel::BViewportPanel(BDocument& document, QWidget* parent)
     : QWidget(parent)
 {
     auto* layout = new QVBoxLayout(this);
 
-    m_viewport = new BViewport();
+    m_viewport = new BViewport(document);
     layout->addWidget(m_viewport);
 }
 

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "core/gc/handle.hpp"
-
 #include <QMainWindow>
 
 #include <memory>
@@ -12,7 +10,6 @@ namespace bevel
 {
 
 class BDocument;
-class BObject;
 
 class BViewportPanel;
 class BHierarchyPanel;
@@ -37,8 +34,6 @@ private:
 
     void openFile();
     void openFileImpl(const QString& file);
-
-    void objectMoved(BEntityHandle<BObject> handle, BEntityHandle<BObject> parentHandle, size_t newIndex);
 
 private:
     std::vector<QDockWidget*> m_panelDocks;
